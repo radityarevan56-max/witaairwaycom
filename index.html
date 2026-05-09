@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WITA Airways – Booking Tiket</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Montserrat',sans-serif;background:#f5f7fc;color:#0B1F4B;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+button,input,select{font-family:'Montserrat',sans-serif;}
+.page{display:none;}.page.active{display:block;}
+/* NAVBAR */
+#navbar{position:sticky;top:0;z-index:99;background:rgba(11,31,75,0.97);backdrop-filter:blur(12px);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(201,162,39,0.25);}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-logo span{color:white;font-weight:900;font-size:19px;letter-spacing:4px;}
+.nav-links{display:flex;gap:24px;}
+.nav-links span{color:rgba(255,255,255,0.55);font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;}
+.nav-actions{display:flex;gap:10px;}
+.btn-login{padding:7px 18px;border:1.5px solid rgba(201,162,39,0.5);border-radius:6px;background:transparent;color:#E8C94A;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-register{padding:7px 18px;border:none;border-radius:6px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-size:11px;font-weight:800;cursor:pointer;}
+/* STEPBAR */
+#stepbar{background:white;border-bottom:1px solid #e2e8f0;padding:12px 0;overflow-x:auto;}
+.stepbar-inner{display:flex;align-items:center;justify-content:center;min-width:520px;padding:0 16px;}
+.step-item{display:flex;align-items:center;}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#e2e8f0;color:#94a3b8;transition:all .3s;}
+.step-dot.done{background:#10b981;color:white;}
+.step-dot.active{background:#0B1F4B;color:white;}
+.step-label{font-size:11px;font-weight:500;color:#94a3b8;white-space:nowrap;margin-left:6px;transition:all .3s;}
+.step-label.done{color:#10b981;}
+.step-label.active{font-weight:700;color:#0B1F4B;}
+.step-line{width:28px;height:2px;background:#e2e8f0;margin:0 6px;transition:all .3s;}
+.step-line.done{background:#10b981;}
+/* LOGO SVG */
+.wita-svg polygon{fill:white;opacity:0.9;}
+/* PAGE HEADER BANNER */
+.page-banner{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;}
+.page-banner .sub{color:rgba(255,255,255,0.6);font-size:11px;}
+.page-banner .title{color:white;font-size:18px;font-weight:800;}
+.page-banner .price{color:#E8C94A;font-size:18px;font-weight:900;}
+/* CARDS */
+.card{background:white;border-radius:15px;box-shadow:0 2px 8px rgba(11,31,75,0.06);overflow:hidden;margin-bottom:16px;}
+.card-header{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:18px 22px;display:flex;align-items:center;gap:12px;}
+.card-header h3{color:white;font-size:15px;font-weight:800;}
+.card-body{padding:22px;}
+/* FORM ELEMENTS */
+.field-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;}
+.field-box{border:1.5px solid #e2e8f0;border-radius:11px;padding:12px 14px;background:#f8fafc;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.field-box:focus-within{border-color:#1e3a8a;background:white;}
+.field-box input,.field-box select{border:none;outline:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#0B1F4B;flex:1;}
+/* BUTTONS */
+.btn-primary{width:100%;padding:17px;border-radius:13px;border:none;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:white;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 28px rgba(11,31,75,0.3);}
+.btn-gold{padding:13px 28px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;}
+/* CITY DROPDOWN */
+.city-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:white;border-radius:12px;box-shadow:0 20px 60px rgba(11,31,75,0.18);border:1.5px solid #e2e8f0;overflow:hidden;display:none;}
+.city-dropdown.open{display:block;}
+.city-option{padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f1f5f9;}
+.city-option:hover{background:#f8fafc;}
+.city-option.selected{background:#f0f4ff;}
+.city-code{font-size:16px;font-weight:900;color:#0B1F4B;width:38px;}
+.city-name{font-size:13px;font-weight:700;color:#0B1F4B;}
+.city-ap{font-size:11px;color:#94a3b8;}
+/* FLIGHT CARDS */
+.flight-card{background:white;border-radius:16px;border:2px solid #e2e8f0;padding:18px 20px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 8px rgba(11,31,75,0.05);transition:all .25s;display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;}
+.flight-card:hover{border-color:#1e3a8a;box-shadow:0 8px 24px rgba(11,31,75,0.1);}
+.flight-card.selected{border-color:#0B1F4B;box-shadow:0 8px 28px rgba(11,31,75,0.14);transform:translateY(-2px);}
+/* CLASS CARDS */
+.class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+.class-card{border-radius:18px;overflow:hidden;cursor:pointer;border:2.5px solid #e2e8f0;transition:all .25s;background:white;}
+.class-card.selected{transform:translateY(-4px);}
+.class-band{padding:16px 18px 13px;}
+.class-body{padding:14px 16px 16px;}
+/* SEAT MAP */
+.seat-grid-row{display:grid;grid-template-columns:24px repeat(7,1fr) 24px;gap:3px;margin-bottom:4px;}
+.seat{height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;cursor:pointer;transition:all .15s;}
+.seat.available{background:#f0f4ff;color:#1e3a8a;border:1.5px solid #c7d2fe;}
+.seat.exit{background:#fef9e7;color:#C9A227;border:1.5px solid #fde68a;}
+.seat.blocked{background:#e2e8f0;color:#b0b8c1;border:1.5px solid #cbd5e1;cursor:not-allowed;}
+.seat.chosen{background:#0B1F4B;color:white;border:1.5px solid #0B1F4B;}
+/* MEAL CARDS */
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.meal-card{border:2px solid #e2e8f0;border-radius:13px;padding:13px 15px;cursor:pointer;background:white;transition:all .2s;}
+.meal-card.selected{border-color:#1e3a8a;background:#f0f4ff;}
+/* PAYMENT */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.method-card{border:2px solid #e2e8f0;border-radius:12px;padding:14px 13px;cursor:pointer;background:#f8fafc;transition:all .2s;}
+.method-card.selected{border-color:#0B1F4B;background:#f0f4ff;}
+/* ORDER SUMMARY SIDEBAR */
+.summary-sidebar{background:white;border-radius:15px;box-shadow:0 4px 18px rgba(11,31,75,0.08);overflow:hidden;position:sticky;top:76px;}
+.summary-header{background:linear-gradient(135deg,#0B1F4B,#132257);padding:15px 18px;}
+.summary-header h3{color:white;font-size:13px;font-weight:800;}
+.summary-body{padding:16px 18px;}
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #f1f5f9;font-size:12px;}
+.summary-row .lbl{color:#64748b;}
+.summary-row .val{font-weight:700;color:#0B1F4B;}
+.summary-total{background:#0B1F4B;border-radius:9px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:13px;}
+.summary-total .tl{color:rgba(255,255,255,0.7);font-size:11px;}
+.summary-total .tv{color:#E8C94A;font-size:20px;font-weight:900;}
+/* SUCCESS */
+.check-ring{width:82px;height:82px;border-radius:50%;background:rgba(16,185,129,0.15);border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 18px;transition:all .5s;transform:scale(0);}
+.check-ring.show{transform:scale(1);border-color:#10b981;}
+/* LOADING */
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spinner{width:90px;height:90px;border-radius:50%;border:3px solid rgba(201,162,39,0.3);border-top:3px solid #C9A227;animation:spin 1s linear infinite;display:flex;align-items:center;justify-content:center;font-size:36px;}
+/* TRIP TABS */
+.trip-tabs{display:flex;gap:4px;margin-bottom:22px;background:#f8fafc;border-radius:10px;padding:4px;}
+.trip-tab{flex:1;padding:9px 0;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;background:transparent;color:#94a3b8;transition:all .2s;}
+.trip-tab.active{background:white;color:#0B1F4B;box-shadow:0 2px 10px rgba(11,31,75,0.1);}
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:20px;max-width:900px;margin:0 auto;padding:24px 16px;}
+.one-col{max-width:820px;margin:0 auto;padding:24px 16px;}
+/* BOTTOM BAR */
+.bottom-bar{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:16px;padding:18px 22px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+/* HERO */
+.hero{min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.hero-content{position:relative;z-index:2;padding:56px 20px 44px;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);border-radius:100px;padding:6px 18px;margin-bottom:24px;}
+.hero-badge span{color:#E8C94A;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.hero h1{font-family:Georgia,serif;font-size:clamp(28px,5vw,60px);color:white;line-height:1.1;margin-bottom:12px;}
+.hero h1 em{color:#E8C94A;font-style:italic;}
+.hero p{color:rgba(255,255,255,0.55);font-size:14px;margin-bottom:40px;line-height:1.8;}
+.booking-card{background:white;border-radius:22px;box-shadow:0 30px 80px rgba(6,15,42,0.45);padding:28px 24px;max-width:860px;margin:0 auto;text-align:left;}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links,.nav-actions{display:none;}
+  .two-col{grid-template-columns:1fr;}
+  .summary-sidebar{position:static;}
+  .class-grid{grid-template-columns:1fr 1fr;}
+  .method-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:500px){
+  .class-grid{grid-template-columns:1fr;}
+  .flight-card{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div id="navbar">
+  <div class="nav-logo">
+    <svg class="wita-svg" width="32" height="32" viewBox="0 0 80 80" fill="none">
+      <polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/>
+      <polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/>
+      <path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#g1)"/>
+      <defs>
+        <linearGradient id="g1" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span>WITA</span>
+  </div>
+  <div class="nav-links">
+    <span>Beranda</span><span>Destinasi</span><span>Promo</span><span>Bantuan</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-login">Masuk</button>
+    <button class="btn-register">Daftar</button>
+  </div>
+</div>
+
+<!-- STEPBAR -->
+<div id="stepbar" style="display:none">
+  <div class="stepbar-inner" id="stepbar-inner"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 1: SEARCH -->
+<div class="page active" id="page-1">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span>✦ Maskapai Kebanggaan Nusantara</span></div>
+      <h1>Terbang Lebih Tinggi<br><em>Bersama WITA Airways</em></h1>
+      <p>Pesan tiket pesawat mudah, cepat, dan harga terbaik</p>
+
+      <div class="booking-card">
+        <div class="trip-tabs">
+          <button class="trip-tab active" onclick="setTrip('pp',this)">⇄ Pulang Pergi</button>
+          <button class="trip-tab" onclick="setTrip('ow',this)">→ Sekali Jalan</button>
+          <button class="trip-tab" onclick="setTrip('mc',this)">⊕ Multi-Kota</button>
+        </div>
+
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:14px;">
+          <!-- FROM -->
+          <div style="flex:1;position:relative;">
+            <div class="field-label">Dari</div>
+            <div class="field-box" onclick="toggleDropdown('from-drop')" style="cursor:pointer;">
+              <span style="font-size:18px;">🛫</span>
+              <div>
+                <div id="from-code" style="font-size:22px;font-weight:900;color:#0B1F4B;line-height:1;">CGK</div>
+                <div id="from-name" style="font-size:11px;color:#94a3b8;margin-top:2px;">Jakarta · Soekarno-Hatta</div>
+              </div>
+            </div>
+            <div class="city-dropdown" id="from-drop"></div>
+          </div>
+          <button onclick="swapCities()" style="width:42px;height:42px;border-radius:50%;border:2px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;color:#1e3a8a;flex-shrink:0;margin-bottom:2px;">⇄</button>
+          <!-- TO -->
+          <div style="flex:1;position:relative;">
+            <div class="field-label">Ke</div>
+            <div class="field-box" onclick="toggleDropdown('to-drop')" style="cursor:pointer;">
+              <span style="font-size:18px;">🛬</span>
+              <div>
+                <div id="to-code" style="font-size:22px;font-weight:900;color:#0B1F4B;line-height:1;">DPS</div>
+                <div id="to-name" style="font-size:11px;color:#94a3b8;margin-top:2px;">Bali · Ngurah Rai</div>
+              </div>
+            </div>
+            <div class="city-dropdown" id="to-drop"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+          <div>
+            <div class="field-label">Tanggal Pergi</div>
+            <div class="field-box">
+              <span>📅</span>
+              <input type="date" id="dep-date"/>
+            </div>
+          </div>
+          <div id="ret-field">
+            <div class="field-label">Tanggal Pulang</div>
+            <div class="field-box">
+              <span>📅</span>
+              <input type="date" id="ret-date"/>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Penumpang</div>
+            <div class="field-box" style="justify-content:space-between;cursor:default;">
+              <div>
+                <div id="pax-display" style="font-size:20px;font-weight:900;color:#0B1F4B;">1</div>
+                <div style="font-size:10px;color:#94a3b8;">Penumpang</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onclick="changePax(-1)" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;font-weight:700;color:#0B1F4B;display:flex;align-items:center;justify-content:center;">−</button>
+                <button onclick="changePax(1)"  style="width:28px;height:28px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;font-weight:700;color:#0B1F4B;display:flex;align-items:center;justify-content:center;">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="doSearch()">✈ &nbsp;Cari Penerbangan Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 2: FLIGHTS -->
+<div class="page" id="page-2">
+  <div class="page-banner" id="p2-banner"></div>
+  <div class="one-col">
+    <p style="font-size:13px;color:#64748b;margin-bottom:16px;font-weight:600;">6 penerbangan tersedia — <strong style="color:#0B1F4B;">pilih jadwal yang cocok</strong></p>
+    <div id="flight-list"></div>
+    <div class="bottom-bar" id="p2-bar" style="display:none;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:11px;margin-bottom:3px;">Penerbangan dipilih</div>
+        <div id="p2-bar-info" style="color:white;font-size:16px;font-weight:900;"></div>
+        <div id="p2-bar-price" style="color:#E8C94A;font-size:20px;font-weight:900;margin-top:3px;"></div>
+      </div>
+      <button class="btn-gold" onclick="goPage(3)">Lanjut Pilih Kelas →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 3: CLASS -->
+<div class="page" id="page-3">
+  <div class="page-banner" id="p3-banner"></div>
+  <div class="one-col">
+    <h2 style="font-size:20px;font-weight:900;color:#0B1F4B;margin-bottom:4px;">Pilih Kelas Penerbangan</h2>
+    <p style="color:#64748b;font-size:13px;margin-bottom:24px;">Harga tambahan ditambahkan ke harga dasar <strong id="p3-base-price"></strong></p>
+    <div class="class-grid" id="class-grid"></div>
+    <div class="bottom-bar" id="p3-bar" style="display:none;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;">Kelas dipilih · <span id="p3-cls-name"></span></div>
+        <div id="p3-total" style="color:#E8C94A;font-size:20px;font-weight:900;margin-top:3px;"></div>
+      </div>
+      <button class="btn-gold" id="p3-next-btn" onclick="classNext()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 4: MEAL -->
+<div class="page" id="page-4">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="sub" id="p4-cls"></div>
+    <div class="title">Pilih Menu Makanan</div>
+    <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:3px;">Santapan premium di 36.000 kaki</div>
+  </div>
+  <div class="one-col">
+    <div id="meal-sections"></div>
+    <div class="bottom-bar">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;">Total biaya makanan</div>
+        <div id="meal-total" style="color:#E8C94A;font-size:20px;font-weight:900;">Rp 0</div>
+      </div>
+      <button class="btn-gold" onclick="mealNext()">Lanjut Pilih Kursi →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 5: SEATS -->
+<div class="page" id="page-5">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="sub" id="p5-sub">Pilih kursi</div>
+    <div class="title">Denah Kursi Pesawat</div>
+  </div>
+  <div style="max-width:660px;margin:0 auto;padding:24px 16px;">
+    <!-- legend -->
+    <div style="display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#f0f4ff;border:1.5px solid #1e3a8a;display:flex;align-items:center;justify-content:center;font-size:8px;color:#1e3a8a;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Tersedia</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#0B1F4B;border:1.5px solid #0B1F4B;display:flex;align-items:center;justify-content:center;font-size:8px;color:white;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Dipilih</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#e2e8f0;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Terisi</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#fef9e7;border:1.5px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:8px;color:#C9A227;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Exit Row</span></div>
+    </div>
+    <div style="background:white;border-radius:18px;padding:20px 16px;box-shadow:0 4px 18px rgba(11,31,75,0.08);border:2px solid #e2e8f0;">
+      <div style="text-align:center;font-size:36px;margin-bottom:14px;color:#94a3b8;">✈</div>
+      <div id="seat-map"></div>
+    </div>
+    <div style="margin-top:18px;background:white;border-radius:13px;padding:16px 20px;border:2px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:12px;color:#64748b;">Kursi dipilih <span id="seat-count">0</span>/<span id="seat-max">1</span></div>
+        <div id="seat-chosen" style="font-size:15px;font-weight:800;color:#0B1F4B;">Belum ada</div>
+      </div>
+      <button id="seat-next-btn" onclick="seatNext()" style="padding:12px 26px;border:none;border-radius:11px;background:#e2e8f0;color:#94a3b8;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;cursor:not-allowed;">Lanjut ke Pembayaran →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 6: PAYMENT -->
+<div class="page" id="page-6">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="title">Pembayaran</div>
+    <div class="sub">🔒 Enkripsi SSL 256-bit</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-body">
+          <div style="font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:14px;">Pilih Metode Pembayaran</div>
+          <div class="method-grid">
+            <div class="method-card" onclick="selectMethod('visa',this)">
+              <div style="font-size:26px;margin-bottom:7px;">💳</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">VISA / Mastercard</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">Kartu kredit & debit</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('qris',this)">
+              <div style="font-size:26px;margin-bottom:7px;">📷</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">QRIS</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">Scan QR dari app apapun</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('ewallet',this)">
+              <div style="font-size:26px;margin-bottom:7px;">📱</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">E-Wallet</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">GoPay, OVO, DANA, ShopeePay</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('transfer',this)">
+              <div style="font-size:26px;margin-bottom:7px;">🏦</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">Transfer Bank</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">BCA, BNI, Mandiri, BRI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISA FORM -->
+      <div class="card" id="visa-form" style="display:none;">
+        <div class="card-body">
+          <div style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:13px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-25px;right:-25px;width:140px;height:140px;border-radius:50%;background:rgba(201,162,39,0.1);"></div>
+            <div style="font-size:22px;margin-bottom:12px;">▪️</div>
+            <div id="card-num-display" style="color:white;font-size:18px;font-weight:700;letter-spacing:4px;font-family:monospace;margin-bottom:12px;">•••• •••• •••• ••••</div>
+            <div style="display:flex;justify-content:space-between;">
+              <div id="card-name-display" style="color:rgba(255,255,255,0.6);font-size:10px;text-transform:uppercase;letter-spacing:1px;">NAMA PEMEGANG</div>
+              <div id="card-exp-display" style="color:rgba(255,255,255,0.6);font-size:10px;">MM/YY</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="grid-column:1/-1;">
+              <div class="field-label">Nomor Kartu</div>
+              <div class="field-box"><input id="inp-card-num" maxlength="19" placeholder="1234 5678 9012 3456" oninput="fmtCardNum(this)" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+            <div style="grid-column:1/-1;">
+              <div class="field-label">Nama Pemegang</div>
+              <div class="field-box"><input id="inp-card-name" placeholder="Sesuai kartu" oninput="updateCardDisplay()"/></div>
+            </div>
+            <div>
+              <div class="field-label">Berlaku Sampai</div>
+              <div class="field-box"><input id="inp-card-exp" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+            <div>
+              <div class="field-label">CVV</div>
+              <div class="field-box"><input id="inp-card-cvv" type="password" maxlength="3" placeholder="•••" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QRIS -->
+      <div class="card" id="qris-form" style="display:none;">
+        <div class="card-body" style="text-align:center;">
+          <div style="font-size:13px;color:#64748b;margin-bottom:16px;">Scan QR Code ini dengan aplikasi apapun</div>
+          <div style="width:170px;height:170px;margin:0 auto;background:white;border:3px solid #e2e8f0;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 4px 18px rgba(0,0,0,0.08);">📷</div>
+          <div style="margin-top:12px;font-size:12px;color:#94a3b8;">QR berlaku 15 menit</div>
+        </div>
+      </div>
+
+      <!-- EWALLET -->
+      <div class="card" id="ewallet-form" style="display:none;">
+        <div class="card-body">
+          <div style="font-size:13px;font-weight:700;color:#0B1F4B;margin-bottom:12px;">Pilih E-Wallet</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button onclick="selectEwallet('GoPay',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟢 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">GoPay</span></button>
+            <button onclick="selectEwallet('OVO',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟣 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">OVO</span></button>
+            <button onclick="selectEwallet('DANA',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🔵 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">DANA</span></button>
+            <button onclick="selectEwallet('ShopeePay',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟠 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">ShopeePay</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFER -->
+      <div class="card" id="transfer-form" style="display:none;">
+        <div class="card-body">
+          <div style="font-size:13px;font-weight:700;color:#0B1F4B;margin-bottom:12px;">Pilih Bank</div>
+          <div id="bank-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY SIDEBAR -->
+    <div class="summary-sidebar">
+      <div class="summary-header"><h3>📋 Ringkasan</h3></div>
+      <div class="summary-body">
+        <div id="pay-summary-rows"></div>
+        <div class="summary-total">
+          <span class="tl">Total</span>
+          <span class="tv" id="pay-total">-</span>
+        </div>
+        <button id="pay-btn" onclick="doPay()" style="width:100%;margin-top:13px;padding:14px;border:none;border-radius:11px;background:#e2e8f0;color:#94a3b8;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:not-allowed;transition:all .3s;">
+          🔒 Bayar Sekarang
+        </button>
+        <div style="text-align:center;margin-top:9px;font-size:10px;color:#94a3b8;">🔒 SSL 256-bit encrypted</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 7: LOADING -->
+<div class="page" id="page-7">
+  <div style="min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;"></div>
+    <div class="spinner">✈</div>
+    <div style="text-align:center;">
+      <div style="color:white;font-size:20px;font-weight:800;margin-bottom:7px;">Memproses Pembayaran...</div>
+      <div id="load-phase" style="color:#E8C94A;font-size:13px;font-weight:600;">Menghubungi bank...</div>
+    </div>
+    <div style="width:300px;">
+      <div style="background:rgba(255,255,255,0.1);border-radius:100px;height:7px;overflow:hidden;">
+        <div id="load-bar" style="height:100%;border-radius:100px;background:linear-gradient(90deg,#C9A227,#E8C94A);width:0%;transition:width .1s linear;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px;">
+        <span style="color:rgba(255,255,255,0.5);font-size:10px;">Memproses...</span>
+        <span id="load-pct" style="color:#E8C94A;font-size:10px;font-weight:700;">0%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 8: SUCCESS -->
+<div class="page" id="page-8">
+  <div style="background:linear-gradient(145deg,#0B1F4B,#132257,#0e2d70);padding:46px 20px;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:48px 48px;"></div>
+    <div class="check-ring" id="check-ring">
+      <span style="color:#10b981;">✓</span>
+    </div>
+    <h1 id="s-title" style="font-family:Georgia,serif;font-size:clamp(24px,4vw,40px);color:white;margin-bottom:9px;position:relative;z-index:2;opacity:0;transform:translateY(18px);transition:all .6s .2s;">Pemesanan Berhasil!</h1>
+    <p id="s-sub" style="color:rgba(255,255,255,0.55);font-size:13px;position:relative;z-index:2;opacity:0;transition:all .6s .3s;">E-tiket dikirim ke email Anda. Selamat terbang!</p>
+    <div id="s-code" style="display:inline-block;background:rgba(201,162,39,0.12);border:1.5px solid rgba(201,162,39,0.4);border-radius:11px;padding:9px 24px;margin-top:16px;position:relative;z-index:2;opacity:0;transition:all .6s .4s;">
+      <div id="booking-code" style="color:#E8C94A;font-size:22px;font-weight:900;letter-spacing:4px;font-family:monospace;"></div>
+      <div style="font-size:9px;letter-spacing:3px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:3px;">Kode Pemesanan</div>
+    </div>
+  </div>
+
+  <div style="max-width:720px;margin:-14px auto 0;padding:0 16px 44px;">
+    <!-- E-TICKET -->
+    <div style="background:white;border-radius:18px;box-shadow:0 28px 72px rgba(11,31,75,0.15);overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:22px 28px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:11px;">
+          <svg width="30" height="30" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#g2)"/><defs><linearGradient id="g2" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/></linearGradient></defs></svg>
+          <div>
+            <div style="color:white;font-weight:900;font-size:16px;letter-spacing:2px;">WITA AIRWAYS</div>
+            <div id="t-class-badge" style="background:rgba(201,162,39,0.25);border:1px solid rgba(201,162,39,0.4);border-radius:6px;padding:2px 9px;font-size:9px;color:#E8C94A;font-weight:700;display:inline-block;margin-top:4px;"></div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div id="t-flight-id" style="color:#E8C94A;font-size:20px;font-weight:900;font-family:monospace;"></div>
+          <div id="t-date" style="color:rgba(255,255,255,0.5);font-size:11px;margin-top:3px;"></div>
+        </div>
+      </div>
+
+      <div style="padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+        <div style="text-align:center;">
+          <div id="t-from" style="font-size:48px;font-weight:900;color:#0B1F4B;line-height:1;letter-spacing:-2px;"></div>
+          <div id="t-from-city" style="font-size:12px;color:#64748b;font-weight:600;margin-top:3px;"></div>
+          <div id="t-dep" style="font-size:22px;font-weight:900;color:#0B1F4B;margin-top:7px;"></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;">
+          <div id="t-dur" style="font-size:11px;font-weight:700;color:#94a3b8;"></div>
+          <div style="width:100%;height:2px;background:#e2e8f0;position:relative;display:flex;align-items:center;justify-content:center;">
+            <span style="background:white;padding:0 7px;font-size:17px;color:#1e3a8a;position:relative;z-index:1;">✈</span>
+          </div>
+          <div id="t-direct" style="font-size:10px;font-weight:700;color:#10b981;"></div>
+        </div>
+        <div style="text-align:center;">
+          <div id="t-to" style="font-size:48px;font-weight:900;color:#0B1F4B;line-height:1;letter-spacing:-2px;"></div>
+          <div id="t-to-city" style="font-size:12px;color:#64748b;font-weight:600;margin-top:3px;"></div>
+          <div id="t-arr" style="font-size:22px;font-weight:900;color:#0B1F4B;margin-top:7px;"></div>
+        </div>
+      </div>
+
+      <!-- dashed divider -->
+      <div style="display:flex;align-items:center;margin:0 -2px;">
+        <div style="width:22px;height:22px;border-radius:50%;background:#f5f7fc;flex-shrink:0;border:2px solid #e2e8f0;"></div>
+        <div style="flex:1;border-top:2px dashed #e2e8f0;"></div>
+        <div style="width:22px;height:22px;border-radius:50%;background:#f5f7fc;flex-shrink:0;border:2px solid #e2e8f0;"></div>
+      </div>
+
+      <div id="t-info-grid" style="padding:20px 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"></div>
+
+      <div style="background:#f8fafc;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e2e8f0;flex-wrap:wrap;gap:10px;">
+        <div id="barcode" style="display:flex;gap:2px;align-items:flex-end;"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button onclick="window.print()" style="padding:8px 15px;border:1.5px solid #e2e8f0;border-radius:7px;background:white;color:#0B1F4B;font-size:11px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;">🖨 Cetak</button>
+          <button style="padding:8px 15px;border:none;border-radius:7px;background:#0B1F4B;color:white;font-size:11px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;">📥 Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT INFO -->
+    <div style="background:white;border-radius:14px;padding:18px 22px;margin-top:16px;box-shadow:0 2px 8px rgba(11,31,75,0.06);display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Total Dibayar</div>
+        <div id="s-total" style="font-size:14px;font-weight:900;color:#10b981;"></div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Metode</div>
+        <div id="s-method" style="font-size:14px;font-weight:900;color:#1e3a8a;"></div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Waktu</div>
+        <div id="s-time" style="font-size:14px;font-weight:900;color:#64748b;"></div>
+      </div>
+    </div>
+
+    <!-- NEXT STEPS -->
+    <div style="margin-top:22px;">
+      <div style="font-size:15px;font-weight:800;color:#0B1F4B;margin-bottom:12px;">Langkah Selanjutnya</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">📱</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Web Check-In</div>
+          <div style="font-size:10px;color:#94a3b8;">Buka 24j sebelum terbang</div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">💺</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Perbarui Kursi</div>
+          <div style="font-size:10px;color:#94a3b8;">Tukar posisi duduk</div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">🏨</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Pesan Hotel</div>
+          <div id="hotel-city" style="font-size:10px;color:#94a3b8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:26px;">
+      <button onclick="location.reload()" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:white;padding:13px 32px;border-radius:11px;border:none;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;font-family:'Montserrat',sans-serif;box-shadow:0 6px 22px rgba(11,31,75,0.25);">
+        ✈ Pesan Penerbangan Lain
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────
+const CITIES = [
+  {code:"CGK",name:"Jakarta",ap:"Soekarno-Hatta"},
+  {code:"DPS",name:"Bali",ap:"Ngurah Rai"},
+  {code:"SUB",name:"Surabaya",ap:"Juanda"},
+  {code:"UPG",name:"Makassar",ap:"Hasanuddin"},
+  {code:"MDC",name:"Manado",ap:"Sam Ratulangi"},
+  {code:"BPN",name:"Balikpapan",ap:"Sultan Aji Muhammad"},
+  {code:"LOP",name:"Lombok",ap:"Zainuddin Abdul Madjid"},
+  {code:"PLM",name:"Palembang",ap:"Sultan Mahmud Badaruddin"},
+];
+const FLIGHTS = [
+  {id:"WA-101",dep:"05:45",arr:"07:05",dur:80,direct:true,price:500000,seats:42},
+  {id:"WA-205",dep:"08:30",arr:"09:55",dur:85,direct:true,price:500000,seats:28},
+  {id:"WA-307",dep:"11:00",arr:"13:10",dur:130,direct:false,price:500000,seats:63},
+  {id:"WA-415",dep:"14:30",arr:"15:50",dur:80,direct:true,price:500000,seats:15},
+  {id:"WA-520",dep:"18:15",arr:"19:35",dur:80,direct:true,price:500000,seats:9},
+  {id:"WA-618",dep:"21:30",arr:"23:15",dur:105,direct:false,price:500000,seats:37},
+];
+const CLASSES = [
+  {id:"ekonomi",label:"Ekonomi",emoji:"🪑",extra:0,color:"#3B6FBE",badge:"Paling Populer",perks:["Bagasi 20kg","Snack ringan","Kursi standar 28in","Hiburan layar sentuh"]},
+  {id:"premium",label:"Premium Ekonomi",emoji:"⭐",extra:250000,color:"#6B48C8",badge:"Value Terbaik",perks:["Bagasi 30kg","Makanan gratis","Kursi lega 34in","Wi-Fi gratis","Prioritas boarding"]},
+  {id:"bisnis",label:"Bisnis",emoji:"💼",extra:700000,color:"#B8860B",badge:"Pilihan Eksekutif",perks:["Bagasi 40kg","Fine dining","Kursi full-flat 60in","Lounge akses","Check-in prioritas","Minuman premium"]},
+  {id:"first",label:"First Class",emoji:"👑",extra:1500000,color:"#9B2226",badge:"Ultimate Luxury",perks:["Bagasi unlimited","Chef private dining","Suite pribadi","Lounge premium","Penjemputan khusus","Champagne & spa kit"]},
+];
+const MEALS = [
+  {id:"none",label:"Tidak Pesan",emoji:"🚫",price:0,desc:"Saya membawa makanan sendiri"},
+  {id:"nasi",label:"Nasi Goreng Spesial",emoji:"🍳",price:75000,desc:"Nasi goreng kampung ayam & telur"},
+  {id:"pasta",label:"Pasta Carbonara",emoji:"🍝",price:95000,desc:"Pasta Italia saus krim dan bacon"},
+  {id:"soto",label:"Soto Ayam Lamongan",emoji:"🍲",price:70000,desc:"Soto khas Jawa Timur lengkap"},
+  {id:"steak",label:"Beef Tenderloin",emoji:"🥩",price:145000,desc:"Steak premium kentang & salad"},
+  {id:"vegan",label:"Buddha Bowl Vegan",emoji:"🥗",price:85000,desc:"Quinoa, sayuran organik, hummus"},
+];
+const BLOCKED = ["2A","2B","5C","7D","7E","8A","10B","11F","12D","14A","15C","16E","3F","4B","9D","18A","19C","20F"];
+const COLS = ["A","B","C","","D","E","F"];
+const STEPS_LABELS = ["Cari","Jadwal","Kelas","Makanan","Kursi","Bayar"];
+
+// ── STATE ──────────────────────────────────────────────────────
+let state = {
+  from: CITIES[0], to: CITIES[1],
+  date: "", pax: 1, trip: "pp",
+  flight: null, cls: null,
+  meals: [], seats: [],
+  payMethod: null, payDetail: null,
+  total: 0
+};
+
+// ── HELPERS ────────────────────────────────────────────────────
+const fmtRp = n => "Rp " + Number(n).toLocaleString("id-ID");
+const fmtDur = m => Math.floor(m/60)+"j "+(m%60)+"m";
+const genCode = () => "WA-"+Math.random().toString(36).toUpperCase().slice(2,9);
+
+// ── INIT ───────────────────────────────────────────────────────
+(function init(){
+  const d = new Date(); d.setDate(d.getDate()+3);
+  document.getElementById("dep-date").value = d.toISOString().split("T")[0];
+  const d2 = new Date(); d2.setDate(d2.getDate()+7);
+  document.getElementById("ret-date").value = d2.toISOString().split("T")[0];
+  buildCityDropdowns();
+  // close dropdowns on outside click
+  document.addEventListener("click", e => {
+    if(!e.target.closest(".field-box") && !e.target.closest(".city-dropdown")){
+      document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+    }
+  });
+})();
+
+// ── CITY DROPDOWNS ─────────────────────────────────────────────
+function buildCityDropdowns(){
+  ["from","to"].forEach(type => {
+    const el = document.getElementById(type+"-drop");
+    el.innerHTML = CITIES.map(c =>
+      `<div class="city-option ${state[type].code===c.code?'selected':''}" onclick="selectCity('${type}','${c.code}')">
+        <span class="city-code">${c.code}</span>
+        <div><div class="city-name">${c.name}</div><div class="city-ap">${c.ap}</div></div>
+      </div>`
+    ).join("");
+  });
+}
+function toggleDropdown(id){
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+  if(!wasOpen) el.classList.add("open");
+}
+function selectCity(type, code){
+  state[type] = CITIES.find(c => c.code===code);
+  document.getElementById(type+"-code").textContent = state[type].code;
+  document.getElementById(type+"-name").textContent = state[type].name+" · "+state[type].ap;
+  buildCityDropdowns();
+  document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+}
+function swapCities(){
+  const tmp = state.from; state.from = state.to; state.to = tmp;
+  selectCity("from", state.from.code);
+  selectCity("to", state.to.code);
+}
+
+// ── PAX / TRIP ─────────────────────────────────────────────────
+function changePax(d){
+  state.pax = Math.max(1, Math.min(9, state.pax + d));
+  document.getElementById("pax-display").textContent = state.pax;
+}
+function setTrip(v, btn){
+  state.trip = v;
+  document.querySelectorAll(".trip-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("ret-field").style.opacity = v==="ow"?"0.4":"1";
+  document.getElementById("ret-field").style.pointerEvents = v==="ow"?"none":"auto";
+}
+
+// ── PAGE NAVIGATION ────────────────────────────────────────────
+function goPage(n){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-"+n).classList.add("active");
+  const sb = document.getElementById("stepbar");
+  if(n>=2 && n<=6){ sb.style.display="block"; buildStepBar(n-1); }
+  else { sb.style.display="none"; }
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(n===2) buildFlights();
+  if(n===3) buildClasses();
+  if(n===4) buildMeals();
+  if(n===5) buildSeats();
+  if(n===6) buildPayment();
+  if(n===7) startLoading();
+  if(n===8) buildSuccess();
+}
+
+// ── STEPBAR ────────────────────────────────────────────────────
+function buildStepBar(cur){
+  const el = document.getElementById("stepbar-inner");
+  el.innerHTML = STEPS_LABELS.map((s,i) => {
+    const idx=i+1, done=idx<cur, active=idx===cur;
+    return `
+      <div class="step-item">
+        <div class="step-dot ${done?'done':active?'active':''}">${done?"✓":idx}</div>
+        <span class="step-label ${done?'done':active?'active':''}">${s}</span>
+      </div>
+      ${i<STEPS_LABELS.length-1?`<div class="step-line ${idx<cur?'done':''}"></div>`:""}
+    `;
+  }).join("");
+}
+
+// ── PAGE 1: SEARCH ─────────────────────────────────────────────
+function doSearch(){
+  state.date = document.getElementById("dep-date").value;
+  if(state.from.code===state.to.code){ alert("Kota asal dan tujuan tidak boleh sama!"); return; }
+  if(!state.date){ alert("Pilih tanggal keberangkatan!"); return; }
+  goPage(2);
+}
+
+// ── PAGE 2: FLIGHTS ────────────────────────────────────────────
+function buildFlights(){
+  const banner = document.getElementById("p2-banner");
+  const depLabel = new Date(state.date).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+      <span style="font-size:30px;font-weight:900;color:white;">${state.from.code}</span>
+      <span style="color:#C9A227;font-size:20px;">✈</span>
+      <span style="font-size:30px;font-weight:900;color:white;">${state.to.code}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">📅 ${depLabel}</span>
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">👤 ${state.pax} Penumpang</span>
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">${state.from.name} → ${state.to.name}</span>
+    </div>`;
+
+  const list = document.getElementById("flight-list");
+  list.innerHTML = FLIGHTS.map(f => `
+    <div class="flight-card" id="fc-${f.id}" onclick="selectFlight('${f.id}')">
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);display:flex;align-items:center;justify-content:center;margin:0 auto 5px;">
+          <svg width="26" height="26" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="#C9A227"/></svg>
+        </div>
+        <div style="font-size:9px;color:#94a3b8;font-weight:700;">WITA</div>
+        <div style="font-size:10px;font-weight:800;color:#64748b;background:#f0f4ff;border-radius:4px;padding:1px 5px;margin-top:3px;">${f.id}</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="text-align:center;">
+            <div style="font-size:24px;font-weight:900;color:#0B1F4B;line-height:1;">${f.dep}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px;">${state.from.code}</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;">${fmtDur(f.dur)}</div>
+            <div style="width:100%;height:2px;background:#e2e8f0;position:relative;display:flex;align-items:center;justify-content:center;">
+              <span style="background:white;padding:0 5px;font-size:13px;color:#1e3a8a;position:relative;z-index:1;">✈</span>
+            </div>
+            <div style="font-size:10px;font-weight:700;color:${f.direct?'#10b981':'#C9A227'};">${f.direct?"✓ Langsung":"1 Transit"}</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:24px;font-weight:900;color:#0B1F4B;line-height:1;">${f.arr}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px;">${state.to.code}</div>
+          </div>
+        </div>
+        ${f.seats<15?`<div style="margin-top:8px;font-size:11px;font-weight:700;color:#ef4444;">⚠ Sisa ${f.seats} kursi!</div>`:""}
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">mulai dari</div>
+        <div style="font-size:20px;font-weight:900;color:#0B1F4B;">${fmtRp(f.price)}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">/ orang</div>
+        <div style="margin-top:8px;padding:7px 16px;border-radius:8px;background:#f0f4ff;color:#0B1F4B;font-size:11px;font-weight:700;" id="fbtn-${f.id}">Pilih</div>
+      </div>
+    </div>`).join("");
+}
+
+function selectFlight(id){
+  state.flight = FLIGHTS.find(f => f.id===id);
+  document.querySelectorAll(".flight-card").forEach(c => {
+    c.classList.remove("selected");
+    const btn = c.querySelector("[id^='fbtn-']");
+    if(btn){ btn.style.background="#f0f4ff"; btn.style.color="#0B1F4B"; btn.textContent="Pilih"; }
+  });
+  const card = document.getElementById("fc-"+id);
+  card.classList.add("selected");
+  const btn = document.getElementById("fbtn-"+id);
+  btn.style.background="#0B1F4B"; btn.style.color="white"; btn.textContent="✓ Dipilih";
+  const bar = document.getElementById("p2-bar");
+  bar.style.display="flex";
+  document.getElementById("p2-bar-info").textContent = state.flight.id+" · "+state.flight.dep+" → "+state.flight.arr;
+  document.getElementById("p2-bar-price").textContent = fmtRp(state.flight.price)+" / orang";
+  bar.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// ── PAGE 3: CLASS ──────────────────────────────────────────────
+function buildClasses(){
+  const f = state.flight;
+  document.getElementById("p3-banner").innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:11px;">Penerbangan ${f.id}</div>
+        <div style="color:white;font-size:17px;font-weight:800;">${state.from.code} → ${state.to.code} · ${f.dep} – ${f.arr}</div>
+      </div>
+      <div style="color:#E8C94A;font-size:18px;font-weight:900;">${fmtRp(f.price)}<span style="font-size:10px;color:rgba(255,255,255,0.5);font-weight:400;">/org</span></div>
+    </div>`;
+  document.getElementById("p3-base-price").textContent = fmtRp(f.price);
+
+  const grid = document.getElementById("class-grid");
+  grid.innerHTML = CLASSES.map(cls => `
+    <div class="class-card" id="cc-${cls.id}" onclick="selectClass('${cls.id}')">
+      <div class="class-band" style="background:linear-gradient(135deg,${cls.color},${cls.color}bb);">
+        <div style="font-size:30px;margin-bottom:7px;">${cls.emoji}</div>
+        <div style="font-size:15px;font-weight:900;color:white;">${cls.label}</div>
+        <div style="display:inline-block;background:rgba(255,255,255,0.2);border-radius:100px;padding:2px 10px;font-size:9px;font-weight:700;color:white;letter-spacing:1px;margin-top:5px;text-transform:uppercase;">${cls.badge}</div>
+      </div>
+      <div class="class-body">
+        <ul style="margin:0;padding:0;list-style:none;">
+          ${cls.perks.map(p=>`<li style="font-size:11px;color:#475569;padding:3px 0;display:flex;align-items:flex-start;gap:6px;border-bottom:1px dashed #f1f5f9;"><span style="color:#10b981;font-weight:800;flex-shrink:0;">✓</span>${p}</li>`).join("")}
+        </ul>
+        <div style="margin-top:12px;">
+          ${cls.extra>0?`<div style="font-size:11px;color:#94a3b8;">+<span style="color:${cls.color};font-weight:800;">${fmtRp(cls.extra)}</span></div>`:`<div style="font-size:11px;color:#10b981;font-weight:700;">Sudah termasuk harga dasar</div>`}
+          <div style="font-size:18px;font-weight:900;color:#0B1F4B;margin-top:3px;">${fmtRp(f.price+cls.extra)}</div>
+          <div style="font-size:10px;color:#94a3b8;">per orang</div>
+        </div>
+        <div id="cc-sel-${cls.id}" style="display:none;margin-top:10px;text-align:center;background:${cls.color};color:white;border-radius:7px;padding:7px;font-size:11px;font-weight:800;">✓ Terpilih</div>
+      </div>
+    </div>`).join("");
+}
+
+function selectClass(id){
+  state.cls = CLASSES.find(c => c.id===id);
+  document.querySelectorAll(".class-card").forEach(c => {
+    c.classList.remove("selected");
+    c.style.border="2.5px solid #e2e8f0";
+    c.style.transform="none";
+    c.style.boxShadow="0 2px 8px rgba(11,31,75,0.06)";
+  });
+  document.querySelectorAll("[id^='cc-sel-']").forEach(el => el.style.display="none");
+  const card = document.getElementById("cc-"+id);
+  card.classList.add("selected");
+  card.style.border="2.5px solid "+state.cls.color;
+  card.style.transform="translateY(-4px)";
+  card.style.boxShadow="0 12px 36px "+state.cls.color+"40";
+  document.getElementById("cc-sel-"+id).style.display="block";
+  const bar = document.getElementById("p3-bar");
+  bar.style.display="flex";
+  document.getElementById("p3-cls-name").textContent = state.cls.label;
+  document.getElementById("p3-total").textContent = fmtRp((state.flight.price+state.cls.extra)*state.pax);
+  document.getElementById("p3-next-btn").textContent = state.cls.id==="ekonomi"?"Lanjut Pilih Kursi →":"Lanjut Pesan Makanan →";
+}
+
+function classNext(){
+  if(!state.cls) return;
+  goPage(state.cls.id==="ekonomi"?5:4);
+}
+
+// ── PAGE 4: MEAL ───────────────────────────────────────────────
+function buildMeals(){
+  document.getElementById("p4-cls").textContent = state.cls.emoji+" "+state.cls.label;
+  state.meals = Array(state.pax).fill(MEALS[0]);
+  const sec = document.getElementById("meal-sections");
+  sec.innerHTML = Array.from({length:state.pax},(_,pi) => `
+    <div style="margin-bottom:26px;">
+      <h3 style="font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:12px;">👤 Penumpang ${pi+1}</h3>
+      <div class="meal-grid">
+        ${MEALS.map(m=>`
+          <div class="meal-card ${pi===0&&m.id==='none'?'selected':''}" id="mc-${pi}-${m.id}" onclick="selectMeal(${pi},'${m.id}')">
+            <div style="font-size:26px;margin-bottom:7px;">${m.emoji}</div>
+            <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:3px;">${m.label}</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;margin-bottom:8px;">${m.desc}</div>
+            <div style="font-size:14px;font-weight:800;color:${m.price>0?'#0B1F4B':'#10b981'};">${m.price>0?"+"+fmtRp(m.price):"Gratis"}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+  updateMealTotal();
+}
+
+function selectMeal(pi, id){
+  state.meals[pi] = MEALS.find(m => m.id===id);
+  MEALS.forEach(m => {
+    const el = document.getElementById("mc-"+pi+"-"+m.id);
+    if(el){ el.classList.toggle("selected", m.id===id); }
+  });
+  updateMealTotal();
+}
+
+function updateMealTotal(){
+  const total = state.meals.reduce((a,m) => a+(m?m.price:0), 0);
+  document.getElementById("meal-total").textContent = fmtRp(total);
+}
+
+function mealNext(){ goPage(5); }
+
+// ── PAGE 5: SEATS ──────────────────────────────────────────────
+function buildSeats(){
+  document.getElementById("p5-sub").textContent = "Pilih "+state.pax+" kursi";
+  document.getElementById("seat-max").textContent = state.pax;
+  state.seats = [];
+  updateSeatInfo();
+
+  const map = document.getElementById("seat-map");
+  // header row
+  let html = `<div class="seat-grid-row"><div></div>${COLS.map(c=>`<div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">${c}</div>`).join("")}<div></div></div>`;
+  for(let r=1;r<=20;r++){
+    html += `<div class="seat-grid-row"><div style="display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;font-weight:700;">${r}</div>`;
+    COLS.forEach(c => {
+      if(c===""){html+="<div></div>";return;}
+      const code = r+c;
+      let cls="seat ";
+      if(BLOCKED.includes(code)) cls+="blocked";
+      else if(r<=3) cls+="exit";
+      else cls+="available";
+      html+=`<div class="${cls}" id="seat-${code}" onclick="toggleSeat('${code}')">${c}</div>`;
+    });
+    html+=`<div style="display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;font-weight:700;">${r}</div></div>`;
+  }
+  map.innerHTML = html;
+}
+
+function toggleSeat(code){
+  if(BLOCKED.includes(code)) return;
+  const el = document.getElementById("seat-"+code);
+  if(state.seats.includes(code)){
+    state.seats = state.seats.filter(s => s!==code);
+    el.classList.remove("chosen");
+    if(parseInt(code)<=3) el.classList.add("exit"); else el.classList.add("available");
+  } else if(state.seats.length < state.pax){
+    state.seats.push(code);
+    el.classList.remove("available","exit");
+    el.classList.add("chosen");
+  }
+  updateSeatInfo();
+}
+
+function updateSeatInfo(){
+  document.getElementById("seat-count").textContent = state.seats.length;
+  document.getElementById("seat-chosen").textContent = state.seats.length>0?state.seats.join(", "):"Belum ada";
+  const btn = document.getElementById("seat-next-btn");
+  const ready = state.seats.length===state.pax;
+  btn.style.background = ready?"linear-gradient(135deg,#0B1F4B,#1e3a8a)":"#e2e8f0";
+  btn.style.color = ready?"white":"#94a3b8";
+  btn.style.cursor = ready?"pointer":"not-allowed";
+}
+
+function seatNext(){
+  if(state.seats.length===state.pax) goPage(6);
+}
+
+// ── PAGE 6: PAYMENT ────────────────────────────────────────────
+function buildPayment(){
+  const mealTotal = state.meals.reduce((a,m)=>a+(m?m.price:0),0);
+  const base = (state.flight.price + state.cls.extra)*state.pax;
+  const subtotal = base + mealTotal;
+  const tax = Math.round(subtotal*0.11);
+  state.total = subtotal+tax;
+
+  // bank list
+  document.getElementById("bank-list").innerHTML = [["BCA","Virtual Account"],["BNI","Virtual Account"],["Mandiri","Bill Payment"],["BRI","Virtual Account"]].map(([n,t])=>`
+    <div onclick="selectBank('${n}',this)" style="display:flex;align-items:center;gap:13px;padding:13px 16px;border:2px solid #e2e8f0;border-radius:11px;margin-bottom:9px;cursor:pointer;background:white;transition:all .2s;" class="bank-opt">
+      <div style="width:44px;height:32px;border-radius:7px;background:#f0f4ff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:16px;">🏦</div>
+      <div><div style="font-size:13px;font-weight:700;color:#0B1F4B;">Bank ${n}</div><div style="font-size:11px;color:#94a3b8;">${t}</div></div>
+      <div style="margin-left:auto;font-size:11px;color:#10b981;font-weight:700;">Gratis</div>
+    </div>`).join("");
+
+  // summary rows
+  const rows = [
+    ["Rute", state.from.code+" → "+state.to.code],
+    ["Penerbangan", state.flight.id],
+    ["Jadwal", state.flight.dep+" – "+state.flight.arr],
+    ["Kelas", state.cls.label],
+    ["Penumpang", state.pax+" orang"],
+    ["Kursi", state.seats.join(", ")],
+    ["Tiket", fmtRp(state.flight.price*state.pax)],
+  ];
+  if(state.cls.extra>0) rows.push(["Upgrade","+"+fmtRp(state.cls.extra*state.pax)]);
+  if(mealTotal>0) rows.push(["Makanan","+"+fmtRp(mealTotal)]);
+  rows.push(["Pajak 11%", fmtRp(tax)]);
+  document.getElementById("pay-summary-rows").innerHTML = rows.map(([l,v])=>`<div class="summary-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`).join("");
+  document.getElementById("pay-total").textContent = fmtRp(state.total);
+}
+
+let chosenMethod = null;
+function selectMethod(type, el){
+  document.querySelectorAll(".method-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  chosenMethod = type;
+  ["visa","qris","ewallet","transfer"].forEach(t => document.getElementById(t+"-form").style.display="none");
+  document.getElementById(type+"-form").style.display="block";
+  updatePayBtn();
+}
+
+let chosenBank=null, chosenEw=null;
+function selectBank(n,el){
+  document.querySelectorAll(".bank-opt").forEach(b=>{b.style.borderColor="#e2e8f0";b.style.background="white";});
+  el.style.borderColor="#0B1F4B"; el.style.background="#f0f4ff";
+  chosenBank=n; updatePayBtn();
+}
+function selectEwallet(n,el){
+  document.querySelectorAll(".ew-btn").forEach(b=>{b.style.borderColor="#e2e8f0";b.style.background="white";});
+  el.style.borderColor="#0B1F4B"; el.style.background="#f0f4ff";
+  chosenEw=n; updatePayBtn();
+}
+
+function canPay(){
+  if(!chosenMethod) return false;
+  if(chosenMethod==="visa"){
+    const num=document.getElementById("inp-card-num").value.replace(/\s/g,"");
+    return num.length===16 && document.getElementById("inp-card-name").value && document.getElementById("inp-card-exp").value && document.getElementById("inp-card-cvv").value;
+  }
+  if(chosenMethod==="transfer") return !!chosenBank;
+  if(chosenMethod==="ewallet") return !!chosenEw;
+  return true;
+}
+
+function updatePayBtn(){
+  const btn = document.getElementById("pay-btn");
+  const ok = canPay();
+  btn.style.background = ok?"linear-gradient(135deg,#C9A227,#E8C94A)":"#e2e8f0";
+  btn.style.color = ok?"#0B1F4B":"#94a3b8";
+  btn.style.cursor = ok?"pointer":"not-allowed";
+}
+
+function fmtCardNum(el){
+  let v=el.value.replace(/\D/g,"").slice(0,16);
+  el.value=v.replace(/(.{4})/g,"$1 ").trim();
+  updateCardDisplay(); updatePayBtn();
+}
+function fmtExp(el){
+  let v=el.value.replace(/\D/g,"");
+  if(v.length>2) v=v.slice(0,2)+"/"+v.slice(2,4);
+  el.value=v; updateCardDisplay(); updatePayBtn();
+}
+function updateCardDisplay(){
+  const num = document.getElementById("inp-card-num").value||"•••• •••• •••• ••••";
+  const name = (document.getElementById("inp-card-name").value||"NAMA PEMEGANG").toUpperCase();
+  const exp = document.getElementById("inp-card-exp").value||"MM/YY";
+  document.getElementById("card-num-display").textContent=num;
+  document.getElementById("card-name-display").textContent=name;
+  document.getElementById("card-exp-display").textContent=exp;
+  updatePayBtn();
+}
+
+function doPay(){
+  if(!canPay()) return;
+  const labels={visa:"VISA/Mastercard",qris:"QRIS",ewallet:chosenEw||"E-Wallet",transfer:"Bank "+chosenBank};
+  state.payDetail = labels[chosenMethod]||chosenMethod;
+  goPage(7);
+}
+
+// ── PAGE 7: LOADING ────────────────────────────────────────────
+function startLoading(){
+  let prog=0;
+  const phases=["Menghubungi bank...","Memverifikasi pembayaran...","Menerbitkan tiket...","Selesai! ✓"];
+  const bar=document.getElementById("load-bar");
+  const pct=document.getElementById("load-pct");
+  const ph=document.getElementById("load-phase");
+  const iv=setInterval(()=>{
+    prog+=2;
+    if(prog>100){prog=100; clearInterval(iv); setTimeout(()=>goPage(8),500);}
+    bar.style.width=prog+"%";
+    pct.textContent=prog+"%";
+    ph.textContent=phases[Math.min(3,Math.floor(prog/25))];
+  },100);
+}
+
+// ── PAGE 8: SUCCESS ────────────────────────────────────────────
+function buildSuccess(){
+  const code = genCode();
+  document.getElementById("booking-code").textContent = code;
+  document.getElementById("s-total").textContent = fmtRp(state.total);
+  document.getElementById("s-method").textContent = state.payDetail||"Digital";
+  document.getElementById("s-time").textContent = new Date().toLocaleTimeString("id-ID");
+  document.getElementById("hotel-city").textContent = "Diskon di "+state.to.name;
+
+  // animate
+  setTimeout(()=>{
+    const ring=document.getElementById("check-ring");
+    ring.classList.add("show");
+    document.getElementById("s-title").style.opacity="1";
+    document.getElementById("s-title").style.transform="translateY(0)";
+    document.getElementById("s-sub").style.opacity="1";
+    document.getElementById("s-code").style.opacity="1";
+  },100);
+
+  // ticket fields
+  document.getElementById("t-class-badge").textContent = state.cls.label.toUpperCase();
+  document.getElementById("t-flight-id").textContent = state.flight.id;
+  const depDate = new Date(state.date).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("t-date").textContent = depDate;
+  document.getElementById("t-from").textContent = state.from.code;
+  document.getElementById("t-from-city").textContent = state.from.name;
+  document.getElementById("t-dep").textContent = state.flight.dep;
+  document.getElementById("t-to").textContent = state.to.code;
+  document.getElementById("t-to-city").textContent = state.to.name;
+  document.getElementById("t-arr").textContent = state.flight.arr;
+  document.getElementById("t-dur").textContent = fmtDur(state.flight.dur);
+  document.getElementById("t-direct").textContent = state.flight.direct?"✓ Langsung":"1 Transit";
+
+  const bags = state.cls.id==="ekonomi"?"20kg":state.cls.id==="premium"?"30kg":"40kg";
+  document.getElementById("t-info-grid").innerHTML = [
+    ["Penumpang",state.pax+" Orang"],["Kursi",state.seats.join(", ")],
+    ["Bagasi",bags],["Terminal","Terminal 3"],
+    ["Gate","C14"],["Check-In","2j sebelum"],
+    ["Boarding","45m sebelum"],["Status","✓ Terkonfirmasi"],
+  ].map(([l,v])=>`<div><div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WITA Airways – Booking Tiket</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Montserrat',sans-serif;background:#f5f7fc;color:#0B1F4B;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+button,input,select{font-family:'Montserrat',sans-serif;}
+.page{display:none;}.page.active{display:block;}
+/* NAVBAR */
+#navbar{position:sticky;top:0;z-index:99;background:rgba(11,31,75,0.97);backdrop-filter:blur(12px);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(201,162,39,0.25);}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-logo span{color:white;font-weight:900;font-size:19px;letter-spacing:4px;}
+.nav-links{display:flex;gap:24px;}
+.nav-links span{color:rgba(255,255,255,0.55);font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;}
+.nav-actions{display:flex;gap:10px;}
+.btn-login{padding:7px 18px;border:1.5px solid rgba(201,162,39,0.5);border-radius:6px;background:transparent;color:#E8C94A;font-size:11px;font-weight:700;cursor:pointer;}
+.btn-register{padding:7px 18px;border:none;border-radius:6px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-size:11px;font-weight:800;cursor:pointer;}
+/* STEPBAR */
+#stepbar{background:white;border-bottom:1px solid #e2e8f0;padding:12px 0;overflow-x:auto;}
+.stepbar-inner{display:flex;align-items:center;justify-content:center;min-width:520px;padding:0 16px;}
+.step-item{display:flex;align-items:center;}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:#e2e8f0;color:#94a3b8;transition:all .3s;}
+.step-dot.done{background:#10b981;color:white;}
+.step-dot.active{background:#0B1F4B;color:white;}
+.step-label{font-size:11px;font-weight:500;color:#94a3b8;white-space:nowrap;margin-left:6px;transition:all .3s;}
+.step-label.done{color:#10b981;}
+.step-label.active{font-weight:700;color:#0B1F4B;}
+.step-line{width:28px;height:2px;background:#e2e8f0;margin:0 6px;transition:all .3s;}
+.step-line.done{background:#10b981;}
+/* LOGO SVG */
+.wita-svg polygon{fill:white;opacity:0.9;}
+/* PAGE HEADER BANNER */
+.page-banner{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;}
+.page-banner .sub{color:rgba(255,255,255,0.6);font-size:11px;}
+.page-banner .title{color:white;font-size:18px;font-weight:800;}
+.page-banner .price{color:#E8C94A;font-size:18px;font-weight:900;}
+/* CARDS */
+.card{background:white;border-radius:15px;box-shadow:0 2px 8px rgba(11,31,75,0.06);overflow:hidden;margin-bottom:16px;}
+.card-header{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:18px 22px;display:flex;align-items:center;gap:12px;}
+.card-header h3{color:white;font-size:15px;font-weight:800;}
+.card-body{padding:22px;}
+/* FORM ELEMENTS */
+.field-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;}
+.field-box{border:1.5px solid #e2e8f0;border-radius:11px;padding:12px 14px;background:#f8fafc;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.field-box:focus-within{border-color:#1e3a8a;background:white;}
+.field-box input,.field-box select{border:none;outline:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#0B1F4B;flex:1;}
+/* BUTTONS */
+.btn-primary{width:100%;padding:17px;border-radius:13px;border:none;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:white;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 28px rgba(11,31,75,0.3);}
+.btn-gold{padding:13px 28px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;}
+/* CITY DROPDOWN */
+.city-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:white;border-radius:12px;box-shadow:0 20px 60px rgba(11,31,75,0.18);border:1.5px solid #e2e8f0;overflow:hidden;display:none;}
+.city-dropdown.open{display:block;}
+.city-option{padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f1f5f9;}
+.city-option:hover{background:#f8fafc;}
+.city-option.selected{background:#f0f4ff;}
+.city-code{font-size:16px;font-weight:900;color:#0B1F4B;width:38px;}
+.city-name{font-size:13px;font-weight:700;color:#0B1F4B;}
+.city-ap{font-size:11px;color:#94a3b8;}
+/* FLIGHT CARDS */
+.flight-card{background:white;border-radius:16px;border:2px solid #e2e8f0;padding:18px 20px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 8px rgba(11,31,75,0.05);transition:all .25s;display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;}
+.flight-card:hover{border-color:#1e3a8a;box-shadow:0 8px 24px rgba(11,31,75,0.1);}
+.flight-card.selected{border-color:#0B1F4B;box-shadow:0 8px 28px rgba(11,31,75,0.14);transform:translateY(-2px);}
+/* CLASS CARDS */
+.class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+.class-card{border-radius:18px;overflow:hidden;cursor:pointer;border:2.5px solid #e2e8f0;transition:all .25s;background:white;}
+.class-card.selected{transform:translateY(-4px);}
+.class-band{padding:16px 18px 13px;}
+.class-body{padding:14px 16px 16px;}
+/* SEAT MAP */
+.seat-grid-row{display:grid;grid-template-columns:24px repeat(7,1fr) 24px;gap:3px;margin-bottom:4px;}
+.seat{height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;cursor:pointer;transition:all .15s;}
+.seat.available{background:#f0f4ff;color:#1e3a8a;border:1.5px solid #c7d2fe;}
+.seat.exit{background:#fef9e7;color:#C9A227;border:1.5px solid #fde68a;}
+.seat.blocked{background:#e2e8f0;color:#b0b8c1;border:1.5px solid #cbd5e1;cursor:not-allowed;}
+.seat.chosen{background:#0B1F4B;color:white;border:1.5px solid #0B1F4B;}
+/* MEAL CARDS */
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.meal-card{border:2px solid #e2e8f0;border-radius:13px;padding:13px 15px;cursor:pointer;background:white;transition:all .2s;}
+.meal-card.selected{border-color:#1e3a8a;background:#f0f4ff;}
+/* PAYMENT */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.method-card{border:2px solid #e2e8f0;border-radius:12px;padding:14px 13px;cursor:pointer;background:#f8fafc;transition:all .2s;}
+.method-card.selected{border-color:#0B1F4B;background:#f0f4ff;}
+/* ORDER SUMMARY SIDEBAR */
+.summary-sidebar{background:white;border-radius:15px;box-shadow:0 4px 18px rgba(11,31,75,0.08);overflow:hidden;position:sticky;top:76px;}
+.summary-header{background:linear-gradient(135deg,#0B1F4B,#132257);padding:15px 18px;}
+.summary-header h3{color:white;font-size:13px;font-weight:800;}
+.summary-body{padding:16px 18px;}
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #f1f5f9;font-size:12px;}
+.summary-row .lbl{color:#64748b;}
+.summary-row .val{font-weight:700;color:#0B1F4B;}
+.summary-total{background:#0B1F4B;border-radius:9px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:13px;}
+.summary-total .tl{color:rgba(255,255,255,0.7);font-size:11px;}
+.summary-total .tv{color:#E8C94A;font-size:20px;font-weight:900;}
+/* SUCCESS */
+.check-ring{width:82px;height:82px;border-radius:50%;background:rgba(16,185,129,0.15);border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 18px;transition:all .5s;transform:scale(0);}
+.check-ring.show{transform:scale(1);border-color:#10b981;}
+/* LOADING */
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spinner{width:90px;height:90px;border-radius:50%;border:3px solid rgba(201,162,39,0.3);border-top:3px solid #C9A227;animation:spin 1s linear infinite;display:flex;align-items:center;justify-content:center;font-size:36px;}
+/* TRIP TABS */
+.trip-tabs{display:flex;gap:4px;margin-bottom:22px;background:#f8fafc;border-radius:10px;padding:4px;}
+.trip-tab{flex:1;padding:9px 0;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;background:transparent;color:#94a3b8;transition:all .2s;}
+.trip-tab.active{background:white;color:#0B1F4B;box-shadow:0 2px 10px rgba(11,31,75,0.1);}
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:20px;max-width:900px;margin:0 auto;padding:24px 16px;}
+.one-col{max-width:820px;margin:0 auto;padding:24px 16px;}
+/* BOTTOM BAR */
+.bottom-bar{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:16px;padding:18px 22px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+/* HERO */
+.hero{min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.hero-content{position:relative;z-index:2;padding:56px 20px 44px;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,0.12);border:1px solid rgba(201,162,39,0.3);border-radius:100px;padding:6px 18px;margin-bottom:24px;}
+.hero-badge span{color:#E8C94A;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.hero h1{font-family:Georgia,serif;font-size:clamp(28px,5vw,60px);color:white;line-height:1.1;margin-bottom:12px;}
+.hero h1 em{color:#E8C94A;font-style:italic;}
+.hero p{color:rgba(255,255,255,0.55);font-size:14px;margin-bottom:40px;line-height:1.8;}
+.booking-card{background:white;border-radius:22px;box-shadow:0 30px 80px rgba(6,15,42,0.45);padding:28px 24px;max-width:860px;margin:0 auto;text-align:left;}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links,.nav-actions{display:none;}
+  .two-col{grid-template-columns:1fr;}
+  .summary-sidebar{position:static;}
+  .class-grid{grid-template-columns:1fr 1fr;}
+  .method-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:500px){
+  .class-grid{grid-template-columns:1fr;}
+  .flight-card{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div id="navbar">
+  <div class="nav-logo">
+    <svg class="wita-svg" width="32" height="32" viewBox="0 0 80 80" fill="none">
+      <polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/>
+      <polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/>
+      <path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#g1)"/>
+      <defs>
+        <linearGradient id="g1" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span>WITA</span>
+  </div>
+  <div class="nav-links">
+    <span>Beranda</span><span>Destinasi</span><span>Promo</span><span>Bantuan</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-login">Masuk</button>
+    <button class="btn-register">Daftar</button>
+  </div>
+</div>
+
+<!-- STEPBAR -->
+<div id="stepbar" style="display:none">
+  <div class="stepbar-inner" id="stepbar-inner"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 1: SEARCH -->
+<div class="page active" id="page-1">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span>✦ Maskapai Kebanggaan Nusantara</span></div>
+      <h1>Terbang Lebih Tinggi<br><em>Bersama WITA Airways</em></h1>
+      <p>Pesan tiket pesawat mudah, cepat, dan harga terbaik</p>
+
+      <div class="booking-card">
+        <div class="trip-tabs">
+          <button class="trip-tab active" onclick="setTrip('pp',this)">⇄ Pulang Pergi</button>
+          <button class="trip-tab" onclick="setTrip('ow',this)">→ Sekali Jalan</button>
+          <button class="trip-tab" onclick="setTrip('mc',this)">⊕ Multi-Kota</button>
+        </div>
+
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:14px;">
+          <!-- FROM -->
+          <div style="flex:1;position:relative;">
+            <div class="field-label">Dari</div>
+            <div class="field-box" onclick="toggleDropdown('from-drop')" style="cursor:pointer;">
+              <span style="font-size:18px;">🛫</span>
+              <div>
+                <div id="from-code" style="font-size:22px;font-weight:900;color:#0B1F4B;line-height:1;">CGK</div>
+                <div id="from-name" style="font-size:11px;color:#94a3b8;margin-top:2px;">Jakarta · Soekarno-Hatta</div>
+              </div>
+            </div>
+            <div class="city-dropdown" id="from-drop"></div>
+          </div>
+          <button onclick="swapCities()" style="width:42px;height:42px;border-radius:50%;border:2px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;color:#1e3a8a;flex-shrink:0;margin-bottom:2px;">⇄</button>
+          <!-- TO -->
+          <div style="flex:1;position:relative;">
+            <div class="field-label">Ke</div>
+            <div class="field-box" onclick="toggleDropdown('to-drop')" style="cursor:pointer;">
+              <span style="font-size:18px;">🛬</span>
+              <div>
+                <div id="to-code" style="font-size:22px;font-weight:900;color:#0B1F4B;line-height:1;">DPS</div>
+                <div id="to-name" style="font-size:11px;color:#94a3b8;margin-top:2px;">Bali · Ngurah Rai</div>
+              </div>
+            </div>
+            <div class="city-dropdown" id="to-drop"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+          <div>
+            <div class="field-label">Tanggal Pergi</div>
+            <div class="field-box">
+              <span>📅</span>
+              <input type="date" id="dep-date"/>
+            </div>
+          </div>
+          <div id="ret-field">
+            <div class="field-label">Tanggal Pulang</div>
+            <div class="field-box">
+              <span>📅</span>
+              <input type="date" id="ret-date"/>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Penumpang</div>
+            <div class="field-box" style="justify-content:space-between;cursor:default;">
+              <div>
+                <div id="pax-display" style="font-size:20px;font-weight:900;color:#0B1F4B;">1</div>
+                <div style="font-size:10px;color:#94a3b8;">Penumpang</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onclick="changePax(-1)" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;font-weight:700;color:#0B1F4B;display:flex;align-items:center;justify-content:center;">−</button>
+                <button onclick="changePax(1)"  style="width:28px;height:28px;border-radius:50%;border:1.5px solid #e2e8f0;background:white;cursor:pointer;font-size:16px;font-weight:700;color:#0B1F4B;display:flex;align-items:center;justify-content:center;">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="doSearch()">✈ &nbsp;Cari Penerbangan Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 2: FLIGHTS -->
+<div class="page" id="page-2">
+  <div class="page-banner" id="p2-banner"></div>
+  <div class="one-col">
+    <p style="font-size:13px;color:#64748b;margin-bottom:16px;font-weight:600;">6 penerbangan tersedia — <strong style="color:#0B1F4B;">pilih jadwal yang cocok</strong></p>
+    <div id="flight-list"></div>
+    <div class="bottom-bar" id="p2-bar" style="display:none;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:11px;margin-bottom:3px;">Penerbangan dipilih</div>
+        <div id="p2-bar-info" style="color:white;font-size:16px;font-weight:900;"></div>
+        <div id="p2-bar-price" style="color:#E8C94A;font-size:20px;font-weight:900;margin-top:3px;"></div>
+      </div>
+      <button class="btn-gold" onclick="goPage(3)">Lanjut Pilih Kelas →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 3: CLASS -->
+<div class="page" id="page-3">
+  <div class="page-banner" id="p3-banner"></div>
+  <div class="one-col">
+    <h2 style="font-size:20px;font-weight:900;color:#0B1F4B;margin-bottom:4px;">Pilih Kelas Penerbangan</h2>
+    <p style="color:#64748b;font-size:13px;margin-bottom:24px;">Harga tambahan ditambahkan ke harga dasar <strong id="p3-base-price"></strong></p>
+    <div class="class-grid" id="class-grid"></div>
+    <div class="bottom-bar" id="p3-bar" style="display:none;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;">Kelas dipilih · <span id="p3-cls-name"></span></div>
+        <div id="p3-total" style="color:#E8C94A;font-size:20px;font-weight:900;margin-top:3px;"></div>
+      </div>
+      <button class="btn-gold" id="p3-next-btn" onclick="classNext()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 4: MEAL -->
+<div class="page" id="page-4">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="sub" id="p4-cls"></div>
+    <div class="title">Pilih Menu Makanan</div>
+    <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:3px;">Santapan premium di 36.000 kaki</div>
+  </div>
+  <div class="one-col">
+    <div id="meal-sections"></div>
+    <div class="bottom-bar">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:12px;">Total biaya makanan</div>
+        <div id="meal-total" style="color:#E8C94A;font-size:20px;font-weight:900;">Rp 0</div>
+      </div>
+      <button class="btn-gold" onclick="mealNext()">Lanjut Pilih Kursi →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 5: SEATS -->
+<div class="page" id="page-5">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="sub" id="p5-sub">Pilih kursi</div>
+    <div class="title">Denah Kursi Pesawat</div>
+  </div>
+  <div style="max-width:660px;margin:0 auto;padding:24px 16px;">
+    <!-- legend -->
+    <div style="display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#f0f4ff;border:1.5px solid #1e3a8a;display:flex;align-items:center;justify-content:center;font-size:8px;color:#1e3a8a;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Tersedia</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#0B1F4B;border:1.5px solid #0B1F4B;display:flex;align-items:center;justify-content:center;font-size:8px;color:white;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Dipilih</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#e2e8f0;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:8px;color:#94a3b8;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Terisi</span></div>
+      <div style="display:flex;align-items:center;gap:6px;"><div style="width:20px;height:20px;border-radius:4px;background:#fef9e7;border:1.5px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:8px;color:#C9A227;font-weight:800;">A</div><span style="font-size:11px;color:#64748b;">Exit Row</span></div>
+    </div>
+    <div style="background:white;border-radius:18px;padding:20px 16px;box-shadow:0 4px 18px rgba(11,31,75,0.08);border:2px solid #e2e8f0;">
+      <div style="text-align:center;font-size:36px;margin-bottom:14px;color:#94a3b8;">✈</div>
+      <div id="seat-map"></div>
+    </div>
+    <div style="margin-top:18px;background:white;border-radius:13px;padding:16px 20px;border:2px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:12px;color:#64748b;">Kursi dipilih <span id="seat-count">0</span>/<span id="seat-max">1</span></div>
+        <div id="seat-chosen" style="font-size:15px;font-weight:800;color:#0B1F4B;">Belum ada</div>
+      </div>
+      <button id="seat-next-btn" onclick="seatNext()" style="padding:12px 26px;border:none;border-radius:11px;background:#e2e8f0;color:#94a3b8;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;cursor:not-allowed;">Lanjut ke Pembayaran →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 6: PAYMENT -->
+<div class="page" id="page-6">
+  <div class="page-banner" style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:20px 24px;">
+    <div class="title">Pembayaran</div>
+    <div class="sub">🔒 Enkripsi SSL 256-bit</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-body">
+          <div style="font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:14px;">Pilih Metode Pembayaran</div>
+          <div class="method-grid">
+            <div class="method-card" onclick="selectMethod('visa',this)">
+              <div style="font-size:26px;margin-bottom:7px;">💳</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">VISA / Mastercard</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">Kartu kredit & debit</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('qris',this)">
+              <div style="font-size:26px;margin-bottom:7px;">📷</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">QRIS</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">Scan QR dari app apapun</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('ewallet',this)">
+              <div style="font-size:26px;margin-bottom:7px;">📱</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">E-Wallet</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">GoPay, OVO, DANA, ShopeePay</div>
+            </div>
+            <div class="method-card" onclick="selectMethod('transfer',this)">
+              <div style="font-size:26px;margin-bottom:7px;">🏦</div>
+              <div style="font-size:12px;font-weight:800;color:#0B1F4B;">Transfer Bank</div>
+              <div style="font-size:10px;color:#64748b;margin-top:2px;">BCA, BNI, Mandiri, BRI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISA FORM -->
+      <div class="card" id="visa-form" style="display:none;">
+        <div class="card-body">
+          <div style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:13px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-25px;right:-25px;width:140px;height:140px;border-radius:50%;background:rgba(201,162,39,0.1);"></div>
+            <div style="font-size:22px;margin-bottom:12px;">▪️</div>
+            <div id="card-num-display" style="color:white;font-size:18px;font-weight:700;letter-spacing:4px;font-family:monospace;margin-bottom:12px;">•••• •••• •••• ••••</div>
+            <div style="display:flex;justify-content:space-between;">
+              <div id="card-name-display" style="color:rgba(255,255,255,0.6);font-size:10px;text-transform:uppercase;letter-spacing:1px;">NAMA PEMEGANG</div>
+              <div id="card-exp-display" style="color:rgba(255,255,255,0.6);font-size:10px;">MM/YY</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="grid-column:1/-1;">
+              <div class="field-label">Nomor Kartu</div>
+              <div class="field-box"><input id="inp-card-num" maxlength="19" placeholder="1234 5678 9012 3456" oninput="fmtCardNum(this)" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+            <div style="grid-column:1/-1;">
+              <div class="field-label">Nama Pemegang</div>
+              <div class="field-box"><input id="inp-card-name" placeholder="Sesuai kartu" oninput="updateCardDisplay()"/></div>
+            </div>
+            <div>
+              <div class="field-label">Berlaku Sampai</div>
+              <div class="field-box"><input id="inp-card-exp" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+            <div>
+              <div class="field-label">CVV</div>
+              <div class="field-box"><input id="inp-card-cvv" type="password" maxlength="3" placeholder="•••" style="font-family:monospace;font-size:14px;"/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QRIS -->
+      <div class="card" id="qris-form" style="display:none;">
+        <div class="card-body" style="text-align:center;">
+          <div style="font-size:13px;color:#64748b;margin-bottom:16px;">Scan QR Code ini dengan aplikasi apapun</div>
+          <div style="width:170px;height:170px;margin:0 auto;background:white;border:3px solid #e2e8f0;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 4px 18px rgba(0,0,0,0.08);">📷</div>
+          <div style="margin-top:12px;font-size:12px;color:#94a3b8;">QR berlaku 15 menit</div>
+        </div>
+      </div>
+
+      <!-- EWALLET -->
+      <div class="card" id="ewallet-form" style="display:none;">
+        <div class="card-body">
+          <div style="font-size:13px;font-weight:700;color:#0B1F4B;margin-bottom:12px;">Pilih E-Wallet</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button onclick="selectEwallet('GoPay',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟢 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">GoPay</span></button>
+            <button onclick="selectEwallet('OVO',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟣 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">OVO</span></button>
+            <button onclick="selectEwallet('DANA',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🔵 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">DANA</span></button>
+            <button onclick="selectEwallet('ShopeePay',this)" class="ew-btn" style="padding:11px 18px;border:2px solid #e2e8f0;border-radius:11px;background:white;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:'Montserrat',sans-serif;">🟠 <span style="font-size:12px;font-weight:700;color:#0B1F4B;">ShopeePay</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFER -->
+      <div class="card" id="transfer-form" style="display:none;">
+        <div class="card-body">
+          <div style="font-size:13px;font-weight:700;color:#0B1F4B;margin-bottom:12px;">Pilih Bank</div>
+          <div id="bank-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY SIDEBAR -->
+    <div class="summary-sidebar">
+      <div class="summary-header"><h3>📋 Ringkasan</h3></div>
+      <div class="summary-body">
+        <div id="pay-summary-rows"></div>
+        <div class="summary-total">
+          <span class="tl">Total</span>
+          <span class="tv" id="pay-total">-</span>
+        </div>
+        <button id="pay-btn" onclick="doPay()" style="width:100%;margin-top:13px;padding:14px;border:none;border-radius:11px;background:#e2e8f0;color:#94a3b8;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:not-allowed;transition:all .3s;">
+          🔒 Bayar Sekarang
+        </button>
+        <div style="text-align:center;margin-top:9px;font-size:10px;color:#94a3b8;">🔒 SSL 256-bit encrypted</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 7: LOADING -->
+<div class="page" id="page-7">
+  <div style="min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;"></div>
+    <div class="spinner">✈</div>
+    <div style="text-align:center;">
+      <div style="color:white;font-size:20px;font-weight:800;margin-bottom:7px;">Memproses Pembayaran...</div>
+      <div id="load-phase" style="color:#E8C94A;font-size:13px;font-weight:600;">Menghubungi bank...</div>
+    </div>
+    <div style="width:300px;">
+      <div style="background:rgba(255,255,255,0.1);border-radius:100px;height:7px;overflow:hidden;">
+        <div id="load-bar" style="height:100%;border-radius:100px;background:linear-gradient(90deg,#C9A227,#E8C94A);width:0%;transition:width .1s linear;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px;">
+        <span style="color:rgba(255,255,255,0.5);font-size:10px;">Memproses...</span>
+        <span id="load-pct" style="color:#E8C94A;font-size:10px;font-weight:700;">0%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE 8: SUCCESS -->
+<div class="page" id="page-8">
+  <div style="background:linear-gradient(145deg,#0B1F4B,#132257,#0e2d70);padding:46px 20px;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:0.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:48px 48px;"></div>
+    <div class="check-ring" id="check-ring">
+      <span style="color:#10b981;">✓</span>
+    </div>
+    <h1 id="s-title" style="font-family:Georgia,serif;font-size:clamp(24px,4vw,40px);color:white;margin-bottom:9px;position:relative;z-index:2;opacity:0;transform:translateY(18px);transition:all .6s .2s;">Pemesanan Berhasil!</h1>
+    <p id="s-sub" style="color:rgba(255,255,255,0.55);font-size:13px;position:relative;z-index:2;opacity:0;transition:all .6s .3s;">E-tiket dikirim ke email Anda. Selamat terbang!</p>
+    <div id="s-code" style="display:inline-block;background:rgba(201,162,39,0.12);border:1.5px solid rgba(201,162,39,0.4);border-radius:11px;padding:9px 24px;margin-top:16px;position:relative;z-index:2;opacity:0;transition:all .6s .4s;">
+      <div id="booking-code" style="color:#E8C94A;font-size:22px;font-weight:900;letter-spacing:4px;font-family:monospace;"></div>
+      <div style="font-size:9px;letter-spacing:3px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:3px;">Kode Pemesanan</div>
+    </div>
+  </div>
+
+  <div style="max-width:720px;margin:-14px auto 0;padding:0 16px 44px;">
+    <!-- E-TICKET -->
+    <div style="background:white;border-radius:18px;box-shadow:0 28px 72px rgba(11,31,75,0.15);overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:22px 28px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:11px;">
+          <svg width="30" height="30" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#g2)"/><defs><linearGradient id="g2" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/></linearGradient></defs></svg>
+          <div>
+            <div style="color:white;font-weight:900;font-size:16px;letter-spacing:2px;">WITA AIRWAYS</div>
+            <div id="t-class-badge" style="background:rgba(201,162,39,0.25);border:1px solid rgba(201,162,39,0.4);border-radius:6px;padding:2px 9px;font-size:9px;color:#E8C94A;font-weight:700;display:inline-block;margin-top:4px;"></div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div id="t-flight-id" style="color:#E8C94A;font-size:20px;font-weight:900;font-family:monospace;"></div>
+          <div id="t-date" style="color:rgba(255,255,255,0.5);font-size:11px;margin-top:3px;"></div>
+        </div>
+      </div>
+
+      <div style="padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+        <div style="text-align:center;">
+          <div id="t-from" style="font-size:48px;font-weight:900;color:#0B1F4B;line-height:1;letter-spacing:-2px;"></div>
+          <div id="t-from-city" style="font-size:12px;color:#64748b;font-weight:600;margin-top:3px;"></div>
+          <div id="t-dep" style="font-size:22px;font-weight:900;color:#0B1F4B;margin-top:7px;"></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;">
+          <div id="t-dur" style="font-size:11px;font-weight:700;color:#94a3b8;"></div>
+          <div style="width:100%;height:2px;background:#e2e8f0;position:relative;display:flex;align-items:center;justify-content:center;">
+            <span style="background:white;padding:0 7px;font-size:17px;color:#1e3a8a;position:relative;z-index:1;">✈</span>
+          </div>
+          <div id="t-direct" style="font-size:10px;font-weight:700;color:#10b981;"></div>
+        </div>
+        <div style="text-align:center;">
+          <div id="t-to" style="font-size:48px;font-weight:900;color:#0B1F4B;line-height:1;letter-spacing:-2px;"></div>
+          <div id="t-to-city" style="font-size:12px;color:#64748b;font-weight:600;margin-top:3px;"></div>
+          <div id="t-arr" style="font-size:22px;font-weight:900;color:#0B1F4B;margin-top:7px;"></div>
+        </div>
+      </div>
+
+      <!-- dashed divider -->
+      <div style="display:flex;align-items:center;margin:0 -2px;">
+        <div style="width:22px;height:22px;border-radius:50%;background:#f5f7fc;flex-shrink:0;border:2px solid #e2e8f0;"></div>
+        <div style="flex:1;border-top:2px dashed #e2e8f0;"></div>
+        <div style="width:22px;height:22px;border-radius:50%;background:#f5f7fc;flex-shrink:0;border:2px solid #e2e8f0;"></div>
+      </div>
+
+      <div id="t-info-grid" style="padding:20px 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"></div>
+
+      <div style="background:#f8fafc;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e2e8f0;flex-wrap:wrap;gap:10px;">
+        <div id="barcode" style="display:flex;gap:2px;align-items:flex-end;"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button onclick="window.print()" style="padding:8px 15px;border:1.5px solid #e2e8f0;border-radius:7px;background:white;color:#0B1F4B;font-size:11px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;">🖨 Cetak</button>
+          <button style="padding:8px 15px;border:none;border-radius:7px;background:#0B1F4B;color:white;font-size:11px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;">📥 Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT INFO -->
+    <div style="background:white;border-radius:14px;padding:18px 22px;margin-top:16px;box-shadow:0 2px 8px rgba(11,31,75,0.06);display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Total Dibayar</div>
+        <div id="s-total" style="font-size:14px;font-weight:900;color:#10b981;"></div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Metode</div>
+        <div id="s-method" style="font-size:14px;font-weight:900;color:#1e3a8a;"></div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:9px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Waktu</div>
+        <div id="s-time" style="font-size:14px;font-weight:900;color:#64748b;"></div>
+      </div>
+    </div>
+
+    <!-- NEXT STEPS -->
+    <div style="margin-top:22px;">
+      <div style="font-size:15px;font-weight:800;color:#0B1F4B;margin-bottom:12px;">Langkah Selanjutnya</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">📱</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Web Check-In</div>
+          <div style="font-size:10px;color:#94a3b8;">Buka 24j sebelum terbang</div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">💺</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Perbarui Kursi</div>
+          <div style="font-size:10px;color:#94a3b8;">Tukar posisi duduk</div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:16px 14px;box-shadow:0 2px 8px rgba(11,31,75,0.06);text-align:center;cursor:pointer;border:1.5px solid #e2e8f0;">
+          <div style="font-size:26px;margin-bottom:8px;">🏨</div>
+          <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:4px;">Pesan Hotel</div>
+          <div id="hotel-city" style="font-size:10px;color:#94a3b8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:26px;">
+      <button onclick="location.reload()" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:white;padding:13px 32px;border-radius:11px;border:none;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;font-family:'Montserrat',sans-serif;box-shadow:0 6px 22px rgba(11,31,75,0.25);">
+        ✈ Pesan Penerbangan Lain
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────
+const CITIES = [
+  {code:"CGK",name:"Jakarta",ap:"Soekarno-Hatta"},
+  {code:"DPS",name:"Bali",ap:"Ngurah Rai"},
+  {code:"SUB",name:"Surabaya",ap:"Juanda"},
+  {code:"UPG",name:"Makassar",ap:"Hasanuddin"},
+  {code:"MDC",name:"Manado",ap:"Sam Ratulangi"},
+  {code:"BPN",name:"Balikpapan",ap:"Sultan Aji Muhammad"},
+  {code:"LOP",name:"Lombok",ap:"Zainuddin Abdul Madjid"},
+  {code:"PLM",name:"Palembang",ap:"Sultan Mahmud Badaruddin"},
+];
+const FLIGHTS = [
+  {id:"WA-101",dep:"05:45",arr:"07:05",dur:80,direct:true,price:500000,seats:42},
+  {id:"WA-205",dep:"08:30",arr:"09:55",dur:85,direct:true,price:500000,seats:28},
+  {id:"WA-307",dep:"11:00",arr:"13:10",dur:130,direct:false,price:500000,seats:63},
+  {id:"WA-415",dep:"14:30",arr:"15:50",dur:80,direct:true,price:500000,seats:15},
+  {id:"WA-520",dep:"18:15",arr:"19:35",dur:80,direct:true,price:500000,seats:9},
+  {id:"WA-618",dep:"21:30",arr:"23:15",dur:105,direct:false,price:500000,seats:37},
+];
+const CLASSES = [
+  {id:"ekonomi",label:"Ekonomi",emoji:"🪑",extra:0,color:"#3B6FBE",badge:"Paling Populer",perks:["Bagasi 20kg","Snack ringan","Kursi standar 28in","Hiburan layar sentuh"]},
+  {id:"premium",label:"Premium Ekonomi",emoji:"⭐",extra:250000,color:"#6B48C8",badge:"Value Terbaik",perks:["Bagasi 30kg","Makanan gratis","Kursi lega 34in","Wi-Fi gratis","Prioritas boarding"]},
+  {id:"bisnis",label:"Bisnis",emoji:"💼",extra:700000,color:"#B8860B",badge:"Pilihan Eksekutif",perks:["Bagasi 40kg","Fine dining","Kursi full-flat 60in","Lounge akses","Check-in prioritas","Minuman premium"]},
+  {id:"first",label:"First Class",emoji:"👑",extra:1500000,color:"#9B2226",badge:"Ultimate Luxury",perks:["Bagasi unlimited","Chef private dining","Suite pribadi","Lounge premium","Penjemputan khusus","Champagne & spa kit"]},
+];
+const MEALS = [
+  {id:"none",label:"Tidak Pesan",emoji:"🚫",price:0,desc:"Saya membawa makanan sendiri"},
+  {id:"nasi",label:"Nasi Goreng Spesial",emoji:"🍳",price:75000,desc:"Nasi goreng kampung ayam & telur"},
+  {id:"pasta",label:"Pasta Carbonara",emoji:"🍝",price:95000,desc:"Pasta Italia saus krim dan bacon"},
+  {id:"soto",label:"Soto Ayam Lamongan",emoji:"🍲",price:70000,desc:"Soto khas Jawa Timur lengkap"},
+  {id:"steak",label:"Beef Tenderloin",emoji:"🥩",price:145000,desc:"Steak premium kentang & salad"},
+  {id:"vegan",label:"Buddha Bowl Vegan",emoji:"🥗",price:85000,desc:"Quinoa, sayuran organik, hummus"},
+];
+const BLOCKED = ["2A","2B","5C","7D","7E","8A","10B","11F","12D","14A","15C","16E","3F","4B","9D","18A","19C","20F"];
+const COLS = ["A","B","C","","D","E","F"];
+const STEPS_LABELS = ["Cari","Jadwal","Kelas","Makanan","Kursi","Bayar"];
+
+// ── STATE ──────────────────────────────────────────────────────
+let state = {
+  from: CITIES[0], to: CITIES[1],
+  date: "", pax: 1, trip: "pp",
+  flight: null, cls: null,
+  meals: [], seats: [],
+  payMethod: null, payDetail: null,
+  total: 0
+};
+
+// ── HELPERS ────────────────────────────────────────────────────
+const fmtRp = n => "Rp " + Number(n).toLocaleString("id-ID");
+const fmtDur = m => Math.floor(m/60)+"j "+(m%60)+"m";
+const genCode = () => "WA-"+Math.random().toString(36).toUpperCase().slice(2,9);
+
+// ── INIT ───────────────────────────────────────────────────────
+(function init(){
+  const d = new Date(); d.setDate(d.getDate()+3);
+  document.getElementById("dep-date").value = d.toISOString().split("T")[0];
+  const d2 = new Date(); d2.setDate(d2.getDate()+7);
+  document.getElementById("ret-date").value = d2.toISOString().split("T")[0];
+  buildCityDropdowns();
+  // close dropdowns on outside click
+  document.addEventListener("click", e => {
+    if(!e.target.closest(".field-box") && !e.target.closest(".city-dropdown")){
+      document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+    }
+  });
+})();
+
+// ── CITY DROPDOWNS ─────────────────────────────────────────────
+function buildCityDropdowns(){
+  ["from","to"].forEach(type => {
+    const el = document.getElementById(type+"-drop");
+    el.innerHTML = CITIES.map(c =>
+      `<div class="city-option ${state[type].code===c.code?'selected':''}" onclick="selectCity('${type}','${c.code}')">
+        <span class="city-code">${c.code}</span>
+        <div><div class="city-name">${c.name}</div><div class="city-ap">${c.ap}</div></div>
+      </div>`
+    ).join("");
+  });
+}
+function toggleDropdown(id){
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+  if(!wasOpen) el.classList.add("open");
+}
+function selectCity(type, code){
+  state[type] = CITIES.find(c => c.code===code);
+  document.getElementById(type+"-code").textContent = state[type].code;
+  document.getElementById(type+"-name").textContent = state[type].name+" · "+state[type].ap;
+  buildCityDropdowns();
+  document.querySelectorAll(".city-dropdown").forEach(d => d.classList.remove("open"));
+}
+function swapCities(){
+  const tmp = state.from; state.from = state.to; state.to = tmp;
+  selectCity("from", state.from.code);
+  selectCity("to", state.to.code);
+}
+
+// ── PAX / TRIP ─────────────────────────────────────────────────
+function changePax(d){
+  state.pax = Math.max(1, Math.min(9, state.pax + d));
+  document.getElementById("pax-display").textContent = state.pax;
+}
+function setTrip(v, btn){
+  state.trip = v;
+  document.querySelectorAll(".trip-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("ret-field").style.opacity = v==="ow"?"0.4":"1";
+  document.getElementById("ret-field").style.pointerEvents = v==="ow"?"none":"auto";
+}
+
+// ── PAGE NAVIGATION ────────────────────────────────────────────
+function goPage(n){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-"+n).classList.add("active");
+  const sb = document.getElementById("stepbar");
+  if(n>=2 && n<=6){ sb.style.display="block"; buildStepBar(n-1); }
+  else { sb.style.display="none"; }
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(n===2) buildFlights();
+  if(n===3) buildClasses();
+  if(n===4) buildMeals();
+  if(n===5) buildSeats();
+  if(n===6) buildPayment();
+  if(n===7) startLoading();
+  if(n===8) buildSuccess();
+}
+
+// ── STEPBAR ────────────────────────────────────────────────────
+function buildStepBar(cur){
+  const el = document.getElementById("stepbar-inner");
+  el.innerHTML = STEPS_LABELS.map((s,i) => {
+    const idx=i+1, done=idx<cur, active=idx===cur;
+    return `
+      <div class="step-item">
+        <div class="step-dot ${done?'done':active?'active':''}">${done?"✓":idx}</div>
+        <span class="step-label ${done?'done':active?'active':''}">${s}</span>
+      </div>
+      ${i<STEPS_LABELS.length-1?`<div class="step-line ${idx<cur?'done':''}"></div>`:""}
+    `;
+  }).join("");
+}
+
+// ── PAGE 1: SEARCH ─────────────────────────────────────────────
+function doSearch(){
+  state.date = document.getElementById("dep-date").value;
+  if(state.from.code===state.to.code){ alert("Kota asal dan tujuan tidak boleh sama!"); return; }
+  if(!state.date){ alert("Pilih tanggal keberangkatan!"); return; }
+  goPage(2);
+}
+
+// ── PAGE 2: FLIGHTS ────────────────────────────────────────────
+function buildFlights(){
+  const banner = document.getElementById("p2-banner");
+  const depLabel = new Date(state.date).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+      <span style="font-size:30px;font-weight:900;color:white;">${state.from.code}</span>
+      <span style="color:#C9A227;font-size:20px;">✈</span>
+      <span style="font-size:30px;font-weight:900;color:white;">${state.to.code}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">📅 ${depLabel}</span>
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">👤 ${state.pax} Penumpang</span>
+      <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.85);font-weight:600;">${state.from.name} → ${state.to.name}</span>
+    </div>`;
+
+  const list = document.getElementById("flight-list");
+  list.innerHTML = FLIGHTS.map(f => `
+    <div class="flight-card" id="fc-${f.id}" onclick="selectFlight('${f.id}')">
+      <div style="text-align:center;">
+        <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);display:flex;align-items:center;justify-content:center;margin:0 auto 5px;">
+          <svg width="26" height="26" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="#C9A227"/></svg>
+        </div>
+        <div style="font-size:9px;color:#94a3b8;font-weight:700;">WITA</div>
+        <div style="font-size:10px;font-weight:800;color:#64748b;background:#f0f4ff;border-radius:4px;padding:1px 5px;margin-top:3px;">${f.id}</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="text-align:center;">
+            <div style="font-size:24px;font-weight:900;color:#0B1F4B;line-height:1;">${f.dep}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px;">${state.from.code}</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;">${fmtDur(f.dur)}</div>
+            <div style="width:100%;height:2px;background:#e2e8f0;position:relative;display:flex;align-items:center;justify-content:center;">
+              <span style="background:white;padding:0 5px;font-size:13px;color:#1e3a8a;position:relative;z-index:1;">✈</span>
+            </div>
+            <div style="font-size:10px;font-weight:700;color:${f.direct?'#10b981':'#C9A227'};">${f.direct?"✓ Langsung":"1 Transit"}</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:24px;font-weight:900;color:#0B1F4B;line-height:1;">${f.arr}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px;">${state.to.code}</div>
+          </div>
+        </div>
+        ${f.seats<15?`<div style="margin-top:8px;font-size:11px;font-weight:700;color:#ef4444;">⚠ Sisa ${f.seats} kursi!</div>`:""}
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">mulai dari</div>
+        <div style="font-size:20px;font-weight:900;color:#0B1F4B;">${fmtRp(f.price)}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">/ orang</div>
+        <div style="margin-top:8px;padding:7px 16px;border-radius:8px;background:#f0f4ff;color:#0B1F4B;font-size:11px;font-weight:700;" id="fbtn-${f.id}">Pilih</div>
+      </div>
+    </div>`).join("");
+}
+
+function selectFlight(id){
+  state.flight = FLIGHTS.find(f => f.id===id);
+  document.querySelectorAll(".flight-card").forEach(c => {
+    c.classList.remove("selected");
+    const btn = c.querySelector("[id^='fbtn-']");
+    if(btn){ btn.style.background="#f0f4ff"; btn.style.color="#0B1F4B"; btn.textContent="Pilih"; }
+  });
+  const card = document.getElementById("fc-"+id);
+  card.classList.add("selected");
+  const btn = document.getElementById("fbtn-"+id);
+  btn.style.background="#0B1F4B"; btn.style.color="white"; btn.textContent="✓ Dipilih";
+  const bar = document.getElementById("p2-bar");
+  bar.style.display="flex";
+  document.getElementById("p2-bar-info").textContent = state.flight.id+" · "+state.flight.dep+" → "+state.flight.arr;
+  document.getElementById("p2-bar-price").textContent = fmtRp(state.flight.price)+" / orang";
+  bar.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// ── PAGE 3: CLASS ──────────────────────────────────────────────
+function buildClasses(){
+  const f = state.flight;
+  document.getElementById("p3-banner").innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="color:rgba(255,255,255,0.6);font-size:11px;">Penerbangan ${f.id}</div>
+        <div style="color:white;font-size:17px;font-weight:800;">${state.from.code} → ${state.to.code} · ${f.dep} – ${f.arr}</div>
+      </div>
+      <div style="color:#E8C94A;font-size:18px;font-weight:900;">${fmtRp(f.price)}<span style="font-size:10px;color:rgba(255,255,255,0.5);font-weight:400;">/org</span></div>
+    </div>`;
+  document.getElementById("p3-base-price").textContent = fmtRp(f.price);
+
+  const grid = document.getElementById("class-grid");
+  grid.innerHTML = CLASSES.map(cls => `
+    <div class="class-card" id="cc-${cls.id}" onclick="selectClass('${cls.id}')">
+      <div class="class-band" style="background:linear-gradient(135deg,${cls.color},${cls.color}bb);">
+        <div style="font-size:30px;margin-bottom:7px;">${cls.emoji}</div>
+        <div style="font-size:15px;font-weight:900;color:white;">${cls.label}</div>
+        <div style="display:inline-block;background:rgba(255,255,255,0.2);border-radius:100px;padding:2px 10px;font-size:9px;font-weight:700;color:white;letter-spacing:1px;margin-top:5px;text-transform:uppercase;">${cls.badge}</div>
+      </div>
+      <div class="class-body">
+        <ul style="margin:0;padding:0;list-style:none;">
+          ${cls.perks.map(p=>`<li style="font-size:11px;color:#475569;padding:3px 0;display:flex;align-items:flex-start;gap:6px;border-bottom:1px dashed #f1f5f9;"><span style="color:#10b981;font-weight:800;flex-shrink:0;">✓</span>${p}</li>`).join("")}
+        </ul>
+        <div style="margin-top:12px;">
+          ${cls.extra>0?`<div style="font-size:11px;color:#94a3b8;">+<span style="color:${cls.color};font-weight:800;">${fmtRp(cls.extra)}</span></div>`:`<div style="font-size:11px;color:#10b981;font-weight:700;">Sudah termasuk harga dasar</div>`}
+          <div style="font-size:18px;font-weight:900;color:#0B1F4B;margin-top:3px;">${fmtRp(f.price+cls.extra)}</div>
+          <div style="font-size:10px;color:#94a3b8;">per orang</div>
+        </div>
+        <div id="cc-sel-${cls.id}" style="display:none;margin-top:10px;text-align:center;background:${cls.color};color:white;border-radius:7px;padding:7px;font-size:11px;font-weight:800;">✓ Terpilih</div>
+      </div>
+    </div>`).join("");
+}
+
+function selectClass(id){
+  state.cls = CLASSES.find(c => c.id===id);
+  document.querySelectorAll(".class-card").forEach(c => {
+    c.classList.remove("selected");
+    c.style.border="2.5px solid #e2e8f0";
+    c.style.transform="none";
+    c.style.boxShadow="0 2px 8px rgba(11,31,75,0.06)";
+  });
+  document.querySelectorAll("[id^='cc-sel-']").forEach(el => el.style.display="none");
+  const card = document.getElementById("cc-"+id);
+  card.classList.add("selected");
+  card.style.border="2.5px solid "+state.cls.color;
+  card.style.transform="translateY(-4px)";
+  card.style.boxShadow="0 12px 36px "+state.cls.color+"40";
+  document.getElementById("cc-sel-"+id).style.display="block";
+  const bar = document.getElementById("p3-bar");
+  bar.style.display="flex";
+  document.getElementById("p3-cls-name").textContent = state.cls.label;
+  document.getElementById("p3-total").textContent = fmtRp((state.flight.price+state.cls.extra)*state.pax);
+  document.getElementById("p3-next-btn").textContent = state.cls.id==="ekonomi"?"Lanjut Pilih Kursi →":"Lanjut Pesan Makanan →";
+}
+
+function classNext(){
+  if(!state.cls) return;
+  goPage(state.cls.id==="ekonomi"?5:4);
+}
+
+// ── PAGE 4: MEAL ───────────────────────────────────────────────
+function buildMeals(){
+  document.getElementById("p4-cls").textContent = state.cls.emoji+" "+state.cls.label;
+  state.meals = Array(state.pax).fill(MEALS[0]);
+  const sec = document.getElementById("meal-sections");
+  sec.innerHTML = Array.from({length:state.pax},(_,pi) => `
+    <div style="margin-bottom:26px;">
+      <h3 style="font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:12px;">👤 Penumpang ${pi+1}</h3>
+      <div class="meal-grid">
+        ${MEALS.map(m=>`
+          <div class="meal-card ${pi===0&&m.id==='none'?'selected':''}" id="mc-${pi}-${m.id}" onclick="selectMeal(${pi},'${m.id}')">
+            <div style="font-size:26px;margin-bottom:7px;">${m.emoji}</div>
+            <div style="font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:3px;">${m.label}</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;margin-bottom:8px;">${m.desc}</div>
+            <div style="font-size:14px;font-weight:800;color:${m.price>0?'#0B1F4B':'#10b981'};">${m.price>0?"+"+fmtRp(m.price):"Gratis"}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+  updateMealTotal();
+}
+
+function selectMeal(pi, id){
+  state.meals[pi] = MEALS.find(m => m.id===id);
+  MEALS.forEach(m => {
+    const el = document.getElementById("mc-"+pi+"-"+m.id);
+    if(el){ el.classList.toggle("selected", m.id===id); }
+  });
+  updateMealTotal();
+}
+
+function updateMealTotal(){
+  const total = state.meals.reduce((a,m) => a+(m?m.price:0), 0);
+  document.getElementById("meal-total").textContent = fmtRp(total);
+}
+
+function mealNext(){ goPage(5); }
+
+// ── PAGE 5: SEATS ──────────────────────────────────────────────
+function buildSeats(){
+  document.getElementById("p5-sub").textContent = "Pilih "+state.pax+" kursi";
+  document.getElementById("seat-max").textContent = state.pax;
+  state.seats = [];
+  updateSeatInfo();
+
+  const map = document.getElementById("seat-map");
+  // header row
+  let html = `<div class="seat-grid-row"><div></div>${COLS.map(c=>`<div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">${c}</div>`).join("")}<div></div></div>`;
+  for(let r=1;r<=20;r++){
+    html += `<div class="seat-grid-row"><div style="display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;font-weight:700;">${r}</div>`;
+    COLS.forEach(c => {
+      if(c===""){html+="<div></div>";return;}
+      const code = r+c;
+      let cls="seat ";
+      if(BLOCKED.includes(code)) cls+="blocked";
+      else if(r<=3) cls+="exit";
+      else cls+="available";
+      html+=`<div class="${cls}" id="seat-${code}" onclick="toggleSeat('${code}')">${c}</div>`;
+    });
+    html+=`<div style="display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;font-weight:700;">${r}</div></div>`;
+  }
+  map.innerHTML = html;
+}
+
+function toggleSeat(code){
+  if(BLOCKED.includes(code)) return;
+  const el = document.getElementById("seat-"+code);
+  if(state.seats.includes(code)){
+    state.seats = state.seats.filter(s => s!==code);
+    el.classList.remove("chosen");
+    if(parseInt(code)<=3) el.classList.add("exit"); else el.classList.add("available");
+  } else if(state.seats.length < state.pax){
+    state.seats.push(code);
+    el.classList.remove("available","exit");
+    el.classList.add("chosen");
+  }
+  updateSeatInfo();
+}
+
+function updateSeatInfo(){
+  document.getElementById("seat-count").textContent = state.seats.length;
+  document.getElementById("seat-chosen").textContent = state.seats.length>0?state.seats.join(", "):"Belum ada";
+  const btn = document.getElementById("seat-next-btn");
+  const ready = state.seats.length===state.pax;
+  btn.style.background = ready?"linear-gradient(135deg,#0B1F4B,#1e3a8a)":"#e2e8f0";
+  btn.style.color = ready?"white":"#94a3b8";
+  btn.style.cursor = ready?"pointer":"not-allowed";
+}
+
+function seatNext(){
+  if(state.seats.length===state.pax) goPage(6);
+}
+
+// ── PAGE 6: PAYMENT ────────────────────────────────────────────
+function buildPayment(){
+  const mealTotal = state.meals.reduce((a,m)=>a+(m?m.price:0),0);
+  const base = (state.flight.price + state.cls.extra)*state.pax;
+  const subtotal = base + mealTotal;
+  const tax = Math.round(subtotal*0.11);
+  state.total = subtotal+tax;
+
+  // bank list
+  document.getElementById("bank-list").innerHTML = [["BCA","Virtual Account"],["BNI","Virtual Account"],["Mandiri","Bill Payment"],["BRI","Virtual Account"]].map(([n,t])=>`
+    <div onclick="selectBank('${n}',this)" style="display:flex;align-items:center;gap:13px;padding:13px 16px;border:2px solid #e2e8f0;border-radius:11px;margin-bottom:9px;cursor:pointer;background:white;transition:all .2s;" class="bank-opt">
+      <div style="width:44px;height:32px;border-radius:7px;background:#f0f4ff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:16px;">🏦</div>
+      <div><div style="font-size:13px;font-weight:700;color:#0B1F4B;">Bank ${n}</div><div style="font-size:11px;color:#94a3b8;">${t}</div></div>
+      <div style="margin-left:auto;font-size:11px;color:#10b981;font-weight:700;">Gratis</div>
+    </div>`).join("");
+
+  // summary rows
+  const rows = [
+    ["Rute", state.from.code+" → "+state.to.code],
+    ["Penerbangan", state.flight.id],
+    ["Jadwal", state.flight.dep+" – "+state.flight.arr],
+    ["Kelas", state.cls.label],
+    ["Penumpang", state.pax+" orang"],
+    ["Kursi", state.seats.join(", ")],
+    ["Tiket", fmtRp(state.flight.price*state.pax)],
+  ];
+  if(state.cls.extra>0) rows.push(["Upgrade","+"+fmtRp(state.cls.extra*state.pax)]);
+  if(mealTotal>0) rows.push(["Makanan","+"+fmtRp(mealTotal)]);
+  rows.push(["Pajak 11%", fmtRp(tax)]);
+  document.getElementById("pay-summary-rows").innerHTML = rows.map(([l,v])=>`<div class="summary-row"><span class="lbl">${l}</span><span class="val">${v}</span></div>`).join("");
+  document.getElementById("pay-total").textContent = fmtRp(state.total);
+}
+
+let chosenMethod = null;
+function selectMethod(type, el){
+  document.querySelectorAll(".method-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  chosenMethod = type;
+  ["visa","qris","ewallet","transfer"].forEach(t => document.getElementById(t+"-form").style.display="none");
+  document.getElementById(type+"-form").style.display="block";
+  updatePayBtn();
+}
+
+let chosenBank=null, chosenEw=null;
+function selectBank(n,el){
+  document.querySelectorAll(".bank-opt").forEach(b=>{b.style.borderColor="#e2e8f0";b.style.background="white";});
+  el.style.borderColor="#0B1F4B"; el.style.background="#f0f4ff";
+  chosenBank=n; updatePayBtn();
+}
+function selectEwallet(n,el){
+  document.querySelectorAll(".ew-btn").forEach(b=>{b.style.borderColor="#e2e8f0";b.style.background="white";});
+  el.style.borderColor="#0B1F4B"; el.style.background="#f0f4ff";
+  chosenEw=n; updatePayBtn();
+}
+
+function canPay(){
+  if(!chosenMethod) return false;
+  if(chosenMethod==="visa"){
+    const num=document.getElementById("inp-card-num").value.replace(/\s/g,"");
+    return num.length===16 && document.getElementById("inp-card-name").value && document.getElementById("inp-card-exp").value && document.getElementById("inp-card-cvv").value;
+  }
+  if(chosenMethod==="transfer") return !!chosenBank;
+  if(chosenMethod==="ewallet") return !!chosenEw;
+  return true;
+}
+
+function updatePayBtn(){
+  const btn = document.getElementById("pay-btn");
+  const ok = canPay();
+  btn.style.background = ok?"linear-gradient(135deg,#C9A227,#E8C94A)":"#e2e8f0";
+  btn.style.color = ok?"#0B1F4B":"#94a3b8";
+  btn.style.cursor = ok?"pointer":"not-allowed";
+}
+
+function fmtCardNum(el){
+  let v=el.value.replace(/\D/g,"").slice(0,16);
+  el.value=v.replace(/(.{4})/g,"$1 ").trim();
+  updateCardDisplay(); updatePayBtn();
+}
+function fmtExp(el){
+  let v=el.value.replace(/\D/g,"");
+  if(v.length>2) v=v.slice(0,2)+"/"+v.slice(2,4);
+  el.value=v; updateCardDisplay(); updatePayBtn();
+}
+function updateCardDisplay(){
+  const num = document.getElementById("inp-card-num").value||"•••• •••• •••• ••••";
+  const name = (document.getElementById("inp-card-name").value||"NAMA PEMEGANG").toUpperCase();
+  const exp = document.getElementById("inp-card-exp").value||"MM/YY";
+  document.getElementById("card-num-display").textContent=num;
+  document.getElementById("card-name-display").textContent=name;
+  document.getElementById("card-exp-display").textContent=exp;
+  updatePayBtn();
+}
+
+function doPay(){
+  if(!canPay()) return;
+  const labels={visa:"VISA/Mastercard",qris:"QRIS",ewallet:chosenEw||"E-Wallet",transfer:"Bank "+chosenBank};
+  state.payDetail = labels[chosenMethod]||chosenMethod;
+  goPage(7);
+}
+
+// ── PAGE 7: LOADING ────────────────────────────────────────────
+function startLoading(){
+  let prog=0;
+  const phases=["Menghubungi bank...","Memverifikasi pembayaran...","Menerbitkan tiket...","Selesai! ✓"];
+  const bar=document.getElementById("load-bar");
+  const pct=document.getElementById("load-pct");
+  const ph=document.getElementById("load-phase");
+  const iv=setInterval(()=>{
+    prog+=2;
+    if(prog>100){prog=100; clearInterval(iv); setTimeout(()=>goPage(8),500);}
+    bar.style.width=prog+"%";
+    pct.textContent=prog+"%";
+    ph.textContent=phases[Math.min(3,Math.floor(prog/25))];
+  },100);
+}
+
+// ── PAGE 8: SUCCESS ────────────────────────────────────────────
+function buildSuccess(){
+  const code = genCode();
+  document.getElementById("booking-code").textContent = code;
+  document.getElementById("s-total").textContent = fmtRp(state.total);
+  document.getElementById("s-method").textContent = state.payDetail||"Digital";
+  document.getElementById("s-time").textContent = new Date().toLocaleTimeString("id-ID");
+  document.getElementById("hotel-city").textContent = "Diskon di "+state.to.name;
+
+  // animate
+  setTimeout(()=>{
+    const ring=document.getElementById("check-ring");
+    ring.classList.add("show");
+    document.getElementById("s-title").style.opacity="1";
+    document.getElementById("s-title").style.transform="translateY(0)";
+    document.getElementById("s-sub").style.opacity="1";
+    document.getElementById("s-code").style.opacity="1";
+  },100);
+
+  // ticket fields
+  document.getElementById("t-class-badge").textContent = state.cls.label.toUpperCase();
+  document.getElementById("t-flight-id").textContent = state.flight.id;
+  const depDate = new Date(state.date).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("t-date").textContent = depDate;
+  document.getElementById("t-from").textContent = state.from.code;
+  document.getElementById("t-from-city").textContent = state.from.name;
+  document.getElementById("t-dep").textContent = state.flight.dep;
+  document.getElementById("t-to").textContent = state.to.code;
+  document.getElementById("t-to-city").textContent = state.to.name;
+  document.getElementById("t-arr").textContent = state.flight.arr;
+  document.getElementById("t-dur").textContent = fmtDur(state.flight.dur);
+  document.getElementById("t-direct").textContent = state.flight.direct?"✓ Langsung":"1 Transit";
+
+  const bags = state.cls.id==="ekonomi"?"20kg":state.cls.id==="premium"?"30kg":"40kg";
+  document.getElementById("t-info-grid").innerHTML = [
+    ["Penumpang",state.pax+" Orang"],["Kursi",state.seats.join(", ")],
+    ["Bagasi",bags],["Terminal","Terminal 3"],
+    ["Gate","C14"],["Check-In","2j sebelum"],
+    ["Boarding","45m sebelum"],["Status","✓ Terkonfirmasi"],
+  ].map(([l,v])=>`<div><div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">${l}</div><div style="font-size:12px;font-weight:800;color:${v.startsWith("✓")?"#10b981":"#0B1F4B"};">${v}</div></div>`).join("");
+
+  // barcode
+  const bc=document.getElementById("barcode");
+  bc.innerHTML=[3,2,5,1,4,2,3,4,1,3,5,2,4,1,3,2,4,5,1,3].map(h=>`<div style="width:2.5px;height:${h*5}px;background:#0B1F4B;border-radius:1px;display:inline-block;"></div>`).join("")+`<span style="margin-left:6px;font-size:9px;font-family:monospace;color:#94a3b8;align-self:flex-end;">${code.replace("WA-","")}${Math.floor(Math.random()*9999)}</span>`;
+}
+</script>
+</body>
+</html>
+margin-bottom:4px;">${l}</div><div style="font-size:12px;font-weight:800;color:${v.startsWith("✓")?"#10b981":"#0B1F4B"};">${v}</div></div>`).join("");
+
+  // barcode
+  const bc=document.getElementById("barcode");
+  bc.innerHTML=[3,2,5,1,4,2,3,4,1,3,5,2,4,1,3,2,4,5,1,3].map(h=>`<div style="width:2.5px;height:${h*5}px;background:#0B1F4B;border-radius:1px;display:inline-block;"></div>`).join("")+`<span style="margin-left:6px;font-size:9px;font-family:monospace;color:#94a3b8;align-self:flex-end;">${code.replace("WA-","")}${Math.floor(Math.random()*9999)}</span>`;
+}
+</script>
+</body>
+</html>
